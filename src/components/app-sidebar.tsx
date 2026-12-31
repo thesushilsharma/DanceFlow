@@ -1,37 +1,37 @@
-"use client"
+"use client";
 
 import {
-  LayoutDashboard,
-  Users,
-  Calendar,
-  UserCheck,
-  DollarSign,
-  CalendarDays,
-  FileText,
   BarChart3,
+  Calendar,
+  CalendarDays,
+  DollarSign,
+  FileText,
+  LayoutDashboard,
   Settings,
   Tag,
-} from "lucide-react"
-import type { Route } from "next"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+  UserCheck,
+  Users,
+} from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarHeader,
-  SidebarFooter,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 
 const menuItems: Array<{
-  title: string
-  icon: typeof LayoutDashboard
-  href: Route
+  title: string;
+  icon: typeof LayoutDashboard;
+  href: Route;
 }> = [
   {
     title: "Dashboard",
@@ -83,10 +83,10 @@ const menuItems: Array<{
     icon: BarChart3,
     href: "/dashboard/reports",
   },
-]
+];
 
 export function AppSidebar() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   return (
     <Sidebar style={{ viewTransitionName: "app-sidebar" }}>
@@ -108,15 +108,18 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => {
-                const isActive = pathname === item.href
+                const isActive = pathname === item.href;
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton isActive={isActive} render={<Link href={item.href} />}>
+                    <SidebarMenuButton
+                      isActive={isActive}
+                      render={<Link href={item.href} />}
+                    >
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                )
+                );
               })}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -134,5 +137,5 @@ export function AppSidebar() {
         </Link>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }

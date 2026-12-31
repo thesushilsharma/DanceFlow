@@ -1,66 +1,77 @@
-"use client"
+"use client";
 
-import { useTransition } from "react"
-import { Button } from "@/components/ui/button"
+import { useTransition } from "react";
+import { updateStaff } from "@/app/actions/staff";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { updateStaff } from "@/app/actions/staff"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 
 type Staff = {
-  id: string
-  name: string
-  email: string
-  phone: string | null
-  role: string
-  specializations: string[] | null
-  hireDate: string
-  status: string
-}
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: string;
+  specializations: string[] | null;
+  hireDate: string;
+  status: string;
+};
 
 interface EditStaffDialogProps {
-  staff: Staff | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  staff: Staff | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export function EditStaffDialog({ staff, open, onOpenChange }: EditStaffDialogProps) {
-  const [isPending, startTransition] = useTransition()
+export function EditStaffDialog({
+  staff,
+  open,
+  onOpenChange,
+}: EditStaffDialogProps) {
+  const [isPending, startTransition] = useTransition();
 
-  if (!staff) return null
+  if (!staff) return null;
 
   // Derive firstName/lastName from the combined name field
-  const [firstName, ...rest] = staff.name.split(" ")
-  const lastName = rest.join(" ")
+  const [firstName, ...rest] = staff.name.split(" ");
+  const lastName = rest.join(" ");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const formData = new FormData(e.currentTarget)
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
 
     startTransition(async () => {
-      const result = await updateStaff(staff.id, formData)
+      const result = await updateStaff(staff.id, formData);
       if (result.success) {
-        toast.add({ type: "success", description: "Staff member updated successfully" })
-        onOpenChange(false)
+        toast.add({
+          type: "success",
+          description: "Staff member updated successfully",
+        });
+        onOpenChange(false);
       } else {
-        toast.add({ type: "error", description: result.error, priority: "high" })
+        toast.add({
+          type: "error",
+          description: result.error,
+          priority: "high",
+        });
       }
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -145,7 +156,9 @@ export function EditStaffDialog({ staff, open, onOpenChange }: EditStaffDialogPr
             <div className="space-y-2">
               <Label htmlFor="edit-staff-specialization">
                 Specializations{" "}
-                <span className="text-muted-foreground text-xs">(comma-separated)</span>
+                <span className="text-muted-foreground text-xs">
+                  (comma-separated)
+                </span>
               </Label>
               <Input
                 id="edit-staff-specialization"
@@ -172,5 +185,5 @@ export function EditStaffDialog({ staff, open, onOpenChange }: EditStaffDialogPr
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

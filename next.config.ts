@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-   logging: {
+  logging: {
     browserToTerminal: true,
     // 'error' — errors only (default)
     // 'warn'  — warnings and errors

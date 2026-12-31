@@ -1,11 +1,11 @@
-"use server"
+"use server";
 
-import { db } from "@/drizzle/db"
-import { attendance, enrollments, students } from "@/drizzle/schema"
-import { revalidatePath } from "next/cache"
-import { eq, and } from "drizzle-orm"
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { db } from "@/drizzle/db";
+import { attendance, enrollments, students } from "@/drizzle/schema";
 
-export type AttendanceStatus = "present" | "absent" | "late" | "excused"
+export type AttendanceStatus = "present" | "absent" | "late" | "excused";
 
 export async function getAttendanceForClass(classId: string, date: string) {
   try {
@@ -19,29 +19,36 @@ export async function getAttendanceForClass(classId: string, date: string) {
       })
       .from(enrollments)
       .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(eq(enrollments.classId, classId))
+      .where(eq(enrollments.classId, classId));
 
     // Get attendance records for this class and date
     const attendanceRecords = await db
       .select()
       .from(attendance)
-      .where(and(eq(attendance.classId, classId), eq(attendance.attendanceDate, date)))
+      .where(
+        and(
+          eq(attendance.classId, classId),
+          eq(attendance.attendanceDate, date),
+        ),
+      );
 
     // Combine the data
     const attendanceData = enrolled.map((student) => {
-      const record = attendanceRecords.find((a) => a.studentId === student.studentId)
+      const record = attendanceRecords.find(
+        (a) => a.studentId === student.studentId,
+      );
       return {
         id: student.studentId,
         name: `${student.firstName} ${student.lastName}`,
         status: record?.status || "absent",
         attendanceId: record?.id,
-      }
-    })
+      };
+    });
 
-    return { success: true, data: attendanceData }
+    return { success: true, data: attendanceData };
   } catch (error) {
-    console.error("Failed to fetch attendance:", error)
-    return { success: false, error: "Failed to fetch attendance" }
+    console.error("Failed to fetch attendance:", error);
+    return { success: false, error: "Failed to fetch attendance" };
   }
 }
 
@@ -55,7 +62,10 @@ export async function updateAttendance(
   try {
     if (attendanceId) {
       // Update existing record
-      await db.update(attendance).set({ status }).where(eq(attendance.id, attendanceId))
+      await db
+        .update(attendance)
+        .set({ status })
+        .where(eq(attendance.id, attendanceId));
     } else {
       // Create new record
       await db.insert(attendance).values({
@@ -63,13 +73,13 @@ export async function updateAttendance(
         studentId,
         attendanceDate: date,
         status,
-      })
+      });
     }
 
-    revalidatePath("/dashboard/attendance")
-    return { success: true, message: "Attendance updated successfully" }
+    revalidatePath("/dashboard/attendance");
+    return { success: true, message: "Attendance updated successfully" };
   } catch (error) {
-    console.error("Failed to update attendance:", error)
-    return { success: false, error: "Failed to update attendance" }
+    console.error("Failed to update attendance:", error);
+    return { success: false, error: "Failed to update attendance" };
   }
 }

@@ -1,8 +1,9 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useActionState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
+import type React from "react";
+import { useActionState, useEffect, useState } from "react";
+import { createEvent } from "@/app/actions/events";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,22 +12,27 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { createEvent } from "@/app/actions/events"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 export function AddEventDialog({ children }: { children: React.ReactElement }) {
-  const [open, setOpen] = useState(false)
-  const [state, formAction, isPending] = useActionState(createEvent, null)
+  const [open, setOpen] = useState(false);
+  const [state, formAction, isPending] = useActionState(createEvent, null);
 
   useEffect(() => {
     if (state?.success) {
-      setOpen(false)
+      setOpen(false);
     }
-  }, [state?.success])
+  }, [state?.success]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -34,13 +40,20 @@ export function AddEventDialog({ children }: { children: React.ReactElement }) {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Event</DialogTitle>
-          <DialogDescription>Create a new recital, competition, or workshop.</DialogDescription>
+          <DialogDescription>
+            Create a new recital, competition, or workshop.
+          </DialogDescription>
         </DialogHeader>
         <form action={formAction}>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="eventName">Event Name</Label>
-              <Input id="eventName" name="name" placeholder="Spring Recital 2024" required />
+              <Input
+                id="eventName"
+                name="name"
+                placeholder="Spring Recital 2024"
+                required
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -77,7 +90,12 @@ export function AddEventDialog({ children }: { children: React.ReactElement }) {
 
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" name="description" placeholder="Event description..." rows={3} />
+              <Textarea
+                id="description"
+                name="description"
+                placeholder="Event description..."
+                rows={3}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -87,7 +105,11 @@ export function AddEventDialog({ children }: { children: React.ReactElement }) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
-                <Input id="location" name="location" placeholder="Main Theater" />
+                <Input
+                  id="location"
+                  name="location"
+                  placeholder="Main Theater"
+                />
               </div>
             </div>
 
@@ -104,17 +126,34 @@ export function AddEventDialog({ children }: { children: React.ReactElement }) {
 
             <div className="space-y-2">
               <Label htmlFor="cost">Cost</Label>
-              <Input id="cost" name="cost" type="number" step="0.01" placeholder="500.00" />
+              <Input
+                id="cost"
+                name="cost"
+                type="number"
+                step="0.01"
+                placeholder="500.00"
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="notes">Notes</Label>
-              <Textarea id="notes" name="notes" placeholder="Additional notes..." rows={2} />
+              <Textarea
+                id="notes"
+                name="notes"
+                placeholder="Additional notes..."
+                rows={2}
+              />
             </div>
-            {state?.error && <p className="text-red-500 text-sm mt-2">{state.error}</p>}
+            {state?.error && (
+              <p className="text-red-500 text-sm mt-2">{state.error}</p>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" type="button" onClick={() => setOpen(false)}>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setOpen(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -124,5 +163,5 @@ export function AddEventDialog({ children }: { children: React.ReactElement }) {
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

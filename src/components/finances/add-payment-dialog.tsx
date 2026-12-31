@@ -3,7 +3,6 @@
 import { Check, Plus, Search, Trash2 } from "lucide-react";
 import type React from "react";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
 import { getClasses } from "@/app/actions/classes";
 import { createPayment } from "@/app/actions/finances";
 import { getOffers, type Offer } from "@/app/actions/offers";
@@ -33,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 type ClassOption = {
@@ -83,7 +83,11 @@ function calculateOfferDiscount(offer: Offer | undefined, amount: number) {
   return Math.min(amount, Math.max(0, cappedDiscount));
 }
 
-export function AddPaymentDialog({ children }: { children: React.ReactElement }) {
+export function AddPaymentDialog({
+  children,
+}: {
+  children: React.ReactElement;
+}) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [paymentDate, setPaymentDate] = useState("");

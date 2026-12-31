@@ -1,8 +1,21 @@
 "use client";
 
-import { useOptimistic, useTransition, useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { ArrowUpDown, Edit, Eye, MoreHorizontal, Trash } from "lucide-react";
+import {
+  useCallback,
+  useMemo,
+  useOptimistic,
+  useState,
+  useTransition,
+} from "react";
+import { deleteStaff } from "@/app/actions/staff";
+import { EditStaffDialog } from "@/components/staff/edit-staff-dialog";
+import { ViewStaffDialog } from "@/components/staff/view-staff-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import type { DataTableFeatures } from "@/components/ui/data-table-features";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,14 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Eye, Edit, Trash, ArrowUpDown } from "lucide-react";
-import { deleteStaff } from "@/app/actions/staff";
 import { formatDate } from "@/lib/date";
-import { DataTable } from "@/components/ui/data-table";
-import type { DataTableFeatures } from "@/components/ui/data-table-features";
-import type { ColumnDef } from "@tanstack/react-table";
-import { ViewStaffDialog } from "@/components/staff/view-staff-dialog";
-import { EditStaffDialog } from "@/components/staff/edit-staff-dialog";
 
 type Staff = {
   id: string;
@@ -51,12 +57,17 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
   const [viewStaff, setViewStaff] = useState<Staff | null>(null);
   const [editStaff, setEditStaff] = useState<Staff | null>(null);
 
-  const handleDelete = (staffId: string) => {
-    startTransition(async () => {
-      setOptimisticStaff((staffList) => staffList.filter((s) => s.id !== staffId));
-      await deleteStaff(staffId);
-    });
-  };
+  const handleDelete = useCallback(
+    (staffId: string) => {
+      startTransition(async () => {
+        setOptimisticStaff((staffList) =>
+          staffList.filter((s) => s.id !== staffId),
+        );
+        await deleteStaff(staffId);
+      });
+    },
+    [setOptimisticStaff],
+  );
 
   const columns = useMemo<ColumnDef<DataTableFeatures, Staff>[]>(
     () => [
@@ -66,15 +77,19 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
           return (
             <Button
               variant="ghost"
-              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
               className="-ml-4 text-left font-medium"
             >
               Name
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
-          )
+          );
         },
-        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.name}</span>
+        ),
       },
       {
         accessorKey: "role",
@@ -119,7 +134,10 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
       {
         accessorKey: "hireDate",
         header: "Hire Date",
-        cell: ({ row }) => (row.original.hireDate ? formatDate(row.original.hireDate, "SHORT") : "-"),
+        cell: ({ row }) =>
+          row.original.hireDate
+            ? formatDate(row.original.hireDate, "SHORT")
+            : "-",
       },
       {
         accessorKey: "status",
@@ -127,7 +145,9 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
         cell: ({ row }) => (
           <Badge
             variant="secondary"
-            className={statusColors[row.original.status as keyof typeof statusColors]}
+            className={
+              statusColors[row.original.status as keyof typeof statusColors]
+            }
           >
             {row.original.status}
           </Badge>
@@ -139,7 +159,11 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
           const staff = row.original;
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" disabled={isPending} />}>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon" disabled={isPending} />
+                }
+              >
                 <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -165,16 +189,20 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-          )
+          );
         },
       },
     ],
-    [isPending, setOptimisticStaff]
+    [isPending, handleDelete],
   );
 
   return (
     <>
-      <div className={isPending ? "opacity-50 pointer-events-none transition-opacity" : ""}>
+      <div
+        className={
+          isPending ? "opacity-50 pointer-events-none transition-opacity" : ""
+        }
+      >
         <DataTable columns={columns} data={optimisticStaff} searchKey="name" />
       </div>
       <ViewStaffDialog

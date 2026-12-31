@@ -1,63 +1,74 @@
-"use client"
+"use client";
 
-import { useTransition } from "react"
-import { Button } from "@/components/ui/button"
+import { useTransition } from "react";
+import { updateStudent } from "@/app/actions/students";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { updateStudent } from "@/app/actions/students"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 
 type Student = {
-  id: string
-  firstName: string
-  lastName: string
-  dateOfBirth: string
-  email: string | null
-  phone: string | null
-  level: string | null
-  status: string
-  enrollmentDate: string
-}
+  id: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  email: string | null;
+  phone: string | null;
+  level: string | null;
+  status: string;
+  enrollmentDate: string;
+};
 
 interface EditStudentDialogProps {
-  student: Student | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  student: Student | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDialogProps) {
-  const [isPending, startTransition] = useTransition()
+export function EditStudentDialog({
+  student,
+  open,
+  onOpenChange,
+}: EditStudentDialogProps) {
+  const [isPending, startTransition] = useTransition();
 
-  if (!student) return null
+  if (!student) return null;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const formData = new FormData(e.currentTarget)
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
 
     startTransition(async () => {
-      const result = await updateStudent(student.id, formData)
+      const result = await updateStudent(student.id, formData);
       if (result.success) {
-        toast.add({ type: "success", description: "Student updated successfully" })
-        onOpenChange(false)
+        toast.add({
+          type: "success",
+          description: "Student updated successfully",
+        });
+        onOpenChange(false);
       } else {
-        toast.add({ type: "error", description: result.error, priority: "high" })
+        toast.add({
+          type: "error",
+          description: result.error,
+          priority: "high",
+        });
       }
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -168,5 +179,5 @@ export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDi
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

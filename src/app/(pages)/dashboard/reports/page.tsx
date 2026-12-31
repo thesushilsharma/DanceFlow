@@ -1,19 +1,27 @@
-import { Suspense, ViewTransition } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { EnrollmentChart } from "@/components/reports/enrollment-chart"
-import { RevenueChart } from "@/components/reports/revenue-chart"
-import { AttendanceChart } from "@/components/reports/attendance-chart"
-import { ClassPopularityChart } from "@/components/reports/class-popularity-chart"
-import { getFinancialStats, getClassPerformance, getAttendanceStats } from "@/app/actions/reports"
+import { Suspense, ViewTransition } from "react";
+import {
+  getAttendanceStats,
+  getClassPerformance,
+  getFinancialStats,
+} from "@/app/actions/reports";
+import { AttendanceChart } from "@/components/reports/attendance-chart";
+import { ClassPopularityChart } from "@/components/reports/class-popularity-chart";
+import { EnrollmentChart } from "@/components/reports/enrollment-chart";
+import { RevenueChart } from "@/components/reports/revenue-chart";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ReportsPage() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Reports & Analytics</h1>
-        <p className="text-muted-foreground mt-1">View insights and performance metrics</p>
+        <h1 className="text-3xl font-bold tracking-tight">
+          Reports & Analytics
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          View insights and performance metrics
+        </p>
       </div>
 
       <Suspense
@@ -28,7 +36,7 @@ export default function ReportsPage() {
         </ViewTransition>
       </Suspense>
     </div>
-  )
+  );
 }
 
 async function ReportsContent() {
@@ -36,11 +44,10 @@ async function ReportsContent() {
     getFinancialStats(),
     getClassPerformance(),
     getAttendanceStats(),
-  ])
+  ]);
 
   return (
     <>
-
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -99,11 +106,17 @@ async function ReportsContent() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Total Revenue</span>
-                    <span className="text-xl font-bold">${financial.totalRevenue?.toFixed(2) || "0.00"}</span>
+                    <span className="text-xl font-bold">
+                      ${financial.totalRevenue?.toFixed(2) || "0.00"}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Total Expenses</span>
-                    <span className="text-xl font-bold">${financial.totalExpenses?.toFixed(2) || "0.00"}</span>
+                    <span className="text-muted-foreground">
+                      Total Expenses
+                    </span>
+                    <span className="text-xl font-bold">
+                      ${financial.totalExpenses?.toFixed(2) || "0.00"}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between pt-4 border-t">
                     <span className="font-semibold">Net Profit</span>
@@ -136,18 +149,28 @@ async function ReportsContent() {
             <CardContent>
               <div className="grid gap-6 md:grid-cols-3">
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Overall Attendance Rate</p>
-                  <p className="text-3xl font-bold">{attendanceStats.overallRate || 0}%</p>
+                  <p className="text-sm text-muted-foreground">
+                    Overall Attendance Rate
+                  </p>
+                  <p className="text-3xl font-bold">
+                    {attendanceStats.overallRate || 0}%
+                  </p>
                   <p className="text-xs text-muted-foreground">This month</p>
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">Late Arrivals</p>
-                  <p className="text-3xl font-bold">{attendanceStats.lateRate || 0}%</p>
-                  <p className="text-xs text-muted-foreground">Of all attendance</p>
+                  <p className="text-3xl font-bold">
+                    {attendanceStats.lateRate || 0}%
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Of all attendance
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">Total Records</p>
-                  <p className="text-3xl font-bold">{attendanceStats.totalRecords || 0}</p>
+                  <p className="text-3xl font-bold">
+                    {attendanceStats.totalRecords || 0}
+                  </p>
                   <p className="text-xs text-muted-foreground">This month</p>
                 </div>
               </div>
@@ -164,7 +187,10 @@ async function ReportsContent() {
               <div className="space-y-6">
                 {classPerformance.length > 0 ? (
                   classPerformance.map((classItem: any) => (
-                    <div key={classItem.classId} className="border rounded-lg p-4 space-y-3">
+                    <div
+                      key={classItem.classId}
+                      className="border rounded-lg p-4 space-y-3"
+                    >
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold">{classItem.className}</h4>
                       </div>
@@ -177,25 +203,36 @@ async function ReportsContent() {
                         </div>
                         <div>
                           <p className="text-muted-foreground">Capacity</p>
-                          <p className="font-medium">{Math.round((classItem.enrolled / classItem.capacity) * 100)}%</p>
+                          <p className="font-medium">
+                            {Math.round(
+                              (classItem.enrolled / classItem.capacity) * 100,
+                            )}
+                            %
+                          </p>
                         </div>
                         <div>
                           <p className="text-muted-foreground">Status</p>
                           <p className="font-medium">
-                            {classItem.enrolled >= classItem.capacity ? "Full" : "Available"}
+                            {classItem.enrolled >= classItem.capacity
+                              ? "Full"
+                              : "Available"}
                           </p>
                         </div>
                       </div>
                       <div className="h-2 bg-muted rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary"
-                          style={{ width: `${(classItem.enrolled / classItem.capacity) * 100}%` }}
+                          style={{
+                            width: `${(classItem.enrolled / classItem.capacity) * 100}%`,
+                          }}
                         />
                       </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-muted-foreground text-center py-8">No class performance data available</p>
+                  <p className="text-muted-foreground text-center py-8">
+                    No class performance data available
+                  </p>
                 )}
               </div>
             </CardContent>
@@ -203,5 +240,5 @@ async function ReportsContent() {
         </TabsContent>
       </Tabs>
     </>
-  )
+  );
 }

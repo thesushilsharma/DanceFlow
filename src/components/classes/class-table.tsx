@@ -1,8 +1,20 @@
 "use client";
 
-import { useTransition, useMemo, useState, useCallback } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  Edit,
+  Layers,
+  MoreHorizontal,
+  Trash,
+  Users,
+} from "lucide-react";
+import { useCallback, useMemo, useState, useTransition } from "react";
+import { deleteClass } from "@/app/actions/classes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import type { DataTableFeatures } from "@/components/ui/data-table-features";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Users, Edit, Trash, ArrowUpDown, Layers } from "lucide-react";
-import { deleteClass } from "@/app/actions/classes";
 import { toast } from "@/components/ui/toast";
-import { DataTable } from "@/components/ui/data-table";
-import type { DataTableFeatures } from "@/components/ui/data-table-features";
-import type { ColumnDef } from "@tanstack/react-table";
 import { EditClassDialog } from "./edit-class-dialog";
 import { ManageEnrollmentsDialog } from "./manage-enrollments-dialog";
 import { SessionsDialog } from "./sessions-dialog";
@@ -48,10 +55,10 @@ const statusColors = {
   cancelled: "bg-red-500/10 text-red-700 dark:text-red-400",
 };
 
-export function ClassTable({ 
+export function ClassTable({
   classes,
   staff,
-}: { 
+}: {
   classes: ClassWithDetails[];
   staff: Array<{ id: string; firstName: string; lastName: string }>;
 }) {
@@ -59,7 +66,9 @@ export function ClassTable({
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [enrollmentsDialogOpen, setEnrollmentsDialogOpen] = useState(false);
   const [sessionsDialogOpen, setSessionsDialogOpen] = useState(false);
-  const [selectedClass, setSelectedClass] = useState<ClassWithDetails | null>(null);
+  const [selectedClass, setSelectedClass] = useState<ClassWithDetails | null>(
+    null,
+  );
 
   const handleDelete = useCallback((id: string) => {
     if (!confirm("Are you sure you want to delete this class?")) return;
@@ -67,9 +76,16 @@ export function ClassTable({
     startTransition(async () => {
       const result = await deleteClass(id);
       if (result.success) {
-        toast.add({ type: "success", description: "Class deleted successfully" });
+        toast.add({
+          type: "success",
+          description: "Class deleted successfully",
+        });
       } else {
-        toast.add({ type: "error", description: result.error, priority: "high" });
+        toast.add({
+          type: "error",
+          description: result.error,
+          priority: "high",
+        });
       }
     });
   }, []);
@@ -97,15 +113,19 @@ export function ClassTable({
           return (
             <Button
               variant="ghost"
-              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
               className="-ml-4 text-left font-medium"
             >
               Class Name
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
-          )
+          );
         },
-        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.name}</span>
+        ),
       },
       {
         accessorKey: "type",
@@ -141,11 +161,16 @@ export function ClassTable({
         header: "Enrollment",
         cell: ({ row }) => {
           const classItem = row.original;
-          const enrollmentPercentage = (classItem.enrollmentCount / classItem.capacity) * 100;
+          const enrollmentPercentage =
+            (classItem.enrollmentCount / classItem.capacity) * 100;
           const isNearCapacity = enrollmentPercentage >= 80;
           return (
             <div className="flex items-center gap-2">
-              <span className={isNearCapacity ? "text-yellow-600 dark:text-yellow-400" : ""}>
+              <span
+                className={
+                  isNearCapacity ? "text-yellow-600 dark:text-yellow-400" : ""
+                }
+              >
                 {classItem.enrollmentCount}/{classItem.capacity}
               </span>
               <Users className="h-4 w-4 text-muted-foreground" />
@@ -164,7 +189,9 @@ export function ClassTable({
         cell: ({ row }) => (
           <Badge
             variant="secondary"
-            className={statusColors[row.original.status as keyof typeof statusColors]}
+            className={
+              statusColors[row.original.status as keyof typeof statusColors]
+            }
           >
             {row.original.status}
           </Badge>
@@ -176,7 +203,11 @@ export function ClassTable({
           const classItem = row.original;
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" disabled={isPending} />}>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon" disabled={isPending} />
+                }
+              >
                 <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -187,7 +218,9 @@ export function ClassTable({
                     <Layers className="h-4 w-4 mr-2" />
                     Sessions / Batches
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleManageEnrollments(classItem)}>
+                  <DropdownMenuItem
+                    onClick={() => handleManageEnrollments(classItem)}
+                  >
                     <Users className="h-4 w-4 mr-2" />
                     Legacy Enrollments
                   </DropdownMenuItem>
@@ -210,12 +243,22 @@ export function ClassTable({
         },
       },
     ],
-    [isPending, handleDelete, handleEdit, handleManageEnrollments, handleSessions]
+    [
+      isPending,
+      handleDelete,
+      handleEdit,
+      handleManageEnrollments,
+      handleSessions,
+    ],
   );
 
   return (
     <>
-      <div className={isPending ? "opacity-50 pointer-events-none transition-opacity" : ""}>
+      <div
+        className={
+          isPending ? "opacity-50 pointer-events-none transition-opacity" : ""
+        }
+      >
         <div className="border rounded-lg border-none shadow-none">
           <DataTable columns={columns} data={classes} searchKey="name" />
         </div>

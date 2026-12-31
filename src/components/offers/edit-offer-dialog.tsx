@@ -1,7 +1,9 @@
-"use client"
+"use client";
 
-import { useActionState, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { Loader2 } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { type Offer, updateOffer } from "@/app/actions/offers";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,63 +12,66 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { updateOffer, type Offer } from "@/app/actions/offers"
-import { Loader2 } from "lucide-react"
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 const OFFER_TYPES = [
-  { value: "festive",  label: "🎉 Festive Offer" },
-  { value: "staff",   label: "👥 Staff Offer" },
-  { value: "season",  label: "🌿 Season Offer" },
-  { value: "referral",label: "🔗 Referral Offer" },
+  { value: "festive", label: "🎉 Festive Offer" },
+  { value: "staff", label: "👥 Staff Offer" },
+  { value: "season", label: "🌿 Season Offer" },
+  { value: "referral", label: "🔗 Referral Offer" },
   { value: "student", label: "🎓 Student Offer" },
-  { value: "flash",   label: "⚡ Flash Sale" },
-  { value: "other",   label: "🏷️ Other" },
-]
+  { value: "flash", label: "⚡ Flash Sale" },
+  { value: "other", label: "🏷️ Other" },
+];
 
 interface EditOfferDialogProps {
-  offer: Offer
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  children?: React.ReactElement
+  offer: Offer;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: React.ReactElement;
 }
 
-export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: setControlledOpen, children }: EditOfferDialogProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
-  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
-  const setOpen = setControlledOpen || setUncontrolledOpen
-  const [offerType, setOfferType] = useState(offer.offerType)
-  const [discountType, setDiscountType] = useState(offer.discountType)
-  const [status, setStatus] = useState(offer.status)
+export function EditOfferDialog({
+  offer,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
+  children,
+}: EditOfferDialogProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
+  const setOpen = setControlledOpen || setUncontrolledOpen;
+  const [offerType, setOfferType] = useState(offer.offerType);
+  const [discountType, setDiscountType] = useState(offer.discountType);
+  const [status, setStatus] = useState(offer.status);
 
   // Bind updateOffer with the specific offerId
-  const boundUpdate = updateOffer.bind(null, offer.id)
-  const [state, formAction, isPending] = useActionState(boundUpdate, null)
+  const boundUpdate = updateOffer.bind(null, offer.id);
+  const [state, formAction, isPending] = useActionState(boundUpdate, null);
 
   useEffect(() => {
     if (state?.success) {
-      setOpen(false)
+      setOpen(false);
     }
-  }, [state])
+  }, [state, setOpen]);
 
   // Reset fields when dialog opens
   useEffect(() => {
     if (open) {
-      setOfferType(offer.offerType)
-      setDiscountType(offer.discountType)
-      setStatus(offer.status)
+      setOfferType(offer.offerType);
+      setDiscountType(offer.discountType);
+      setStatus(offer.status);
     }
-  }, [open, offer])
+  }, [open, offer]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -74,7 +79,9 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Offer</DialogTitle>
-          <DialogDescription>Update the details for &quot;{offer.title}&quot;.</DialogDescription>
+          <DialogDescription>
+            Update the details for &quot;{offer.title}&quot;.
+          </DialogDescription>
         </DialogHeader>
 
         <form action={formAction} className="space-y-5">
@@ -106,7 +113,9 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
                 </SelectTrigger>
                 <SelectContent>
                   {OFFER_TYPES.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -142,7 +151,9 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
                   fixed: "Fixed Amount (₹)",
                 }}
                 value={discountType}
-                onValueChange={(value) => value !== null && setDiscountType(value)}
+                onValueChange={(value) =>
+                  value !== null && setDiscountType(value)
+                }
               >
                 <SelectTrigger id="edit-discount-type">
                   <SelectValue />
@@ -270,11 +281,18 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
           </div>
 
           {state?.error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">
+              {state.error}
+            </p>
           )}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              disabled={isPending}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -291,5 +309,5 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

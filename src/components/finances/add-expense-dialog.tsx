@@ -1,8 +1,9 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useEffect, useActionState } from "react"
-import { Button } from "@/components/ui/button"
+import type React from "react";
+import { useActionState, useEffect, useState } from "react";
+import { createExpense } from "@/app/actions/finances";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,43 +12,52 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { createExpense } from "@/app/actions/finances"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
-export function AddExpenseDialog({ children }: { children: React.ReactElement }) {
-  const [mounted, setMounted] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [expenseDate, setExpenseDate] = useState("")
-  const [state, formAction, isPending] = useActionState(createExpense, null)
+export function AddExpenseDialog({
+  children,
+}: {
+  children: React.ReactElement;
+}) {
+  const [mounted, setMounted] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [expenseDate, setExpenseDate] = useState("");
+  const [state, formAction, isPending] = useActionState(createExpense, null);
 
   useEffect(() => {
-    setMounted(true)
-  }, [])
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open) {
-      setExpenseDate("")
+      setExpenseDate("");
     } else {
-      setExpenseDate(new Date().toISOString().split("T")[0])
+      setExpenseDate(new Date().toISOString().split("T")[0]);
     }
-  }, [open])
+  }, [open]);
 
   useEffect(() => {
     if (state?.success && open) {
-      toast.add({ type: "success", description: "Expense added successfully" })
-      setOpen(false)
+      toast.add({ type: "success", description: "Expense added successfully" });
+      setOpen(false);
     } else if (state?.error && open) {
-      toast.add({ type: "error", description: state.error, priority: "high" })
+      toast.add({ type: "error", description: state.error, priority: "high" });
     }
-  }, [state, open])
+  }, [state, open]);
 
   if (!mounted) {
-    return children
+    return children;
   }
 
   return (
@@ -164,5 +174,5 @@ export function AddExpenseDialog({ children }: { children: React.ReactElement })
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

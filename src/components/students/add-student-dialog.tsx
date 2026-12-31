@@ -1,9 +1,10 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState, useTransition } from "react"
-import { Button } from "@/components/ui/button"
+import { Plus } from "lucide-react";
+import type React from "react";
+import { useState, useTransition } from "react";
+import { createStudent } from "@/app/actions/students";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,35 +13,45 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { createStudent } from "@/app/actions/students"
-import { toast } from "@/components/ui/toast"
-
-import { Plus } from "lucide-react"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
 export function AddStudentDialog() {
-  const [open, setOpen] = useState(false)
-  const [isPending, startTransition] = useTransition()
+  const [open, setOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const formData = new FormData(e.currentTarget)
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
 
     startTransition(async () => {
-      const result = await createStudent(formData)
+      const result = await createStudent(formData);
       if (result.success) {
-        toast.add({ type: "success", description: "Student added successfully" })
-        
-        setOpen(false)
+        toast.add({
+          type: "success",
+          description: "Student added successfully",
+        });
+
+        setOpen(false);
       } else {
-        toast.add({ type: "error", description: result.error, priority: "high" })
+        toast.add({
+          type: "error",
+          description: result.error,
+          priority: "high",
+        });
       }
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -51,25 +62,42 @@ export function AddStudentDialog() {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Student</DialogTitle>
-          <DialogDescription>Enter the student's information to add them to the system.</DialogDescription>
+          <DialogDescription>
+            Enter the student's information to add them to the system.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" name="firstName" placeholder="Emma" required />
+                <Input
+                  id="firstName"
+                  name="firstName"
+                  placeholder="Emma"
+                  required
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" name="lastName" placeholder="Thompson" required />
+                <Input
+                  id="lastName"
+                  name="lastName"
+                  placeholder="Thompson"
+                  required
+                />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                <Input id="dateOfBirth" name="dateOfBirth" type="date" required />
+                <Input
+                  id="dateOfBirth"
+                  name="dateOfBirth"
+                  type="date"
+                  required
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="level">Level</Label>
@@ -89,27 +117,50 @@ export function AddStudentDialog() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" placeholder="emma.t@email.com" required />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="emma.t@email.com"
+                  required
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" name="phone" placeholder="555-1234" required />
+                <Input
+                  id="phone"
+                  name="phone"
+                  placeholder="555-1234"
+                  required
+                />
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="address">Address</Label>
-              <Input id="address" name="address" placeholder="123 Main St, City, State" />
+              <Input
+                id="address"
+                name="address"
+                placeholder="123 Main St, City, State"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="emergencyContact">Emergency Contact Name</Label>
-                <Input id="emergencyContact" name="emergencyContact" placeholder="Jane Thompson" />
+                <Input
+                  id="emergencyContact"
+                  name="emergencyContact"
+                  placeholder="Jane Thompson"
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="emergencyPhone">Emergency Contact Phone</Label>
-                <Input id="emergencyPhone" name="emergencyPhone" placeholder="555-1000" />
+                <Input
+                  id="emergencyPhone"
+                  name="emergencyPhone"
+                  placeholder="555-1000"
+                />
               </div>
             </div>
 
@@ -138,7 +189,12 @@ export function AddStudentDialog() {
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              disabled={isPending}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -148,5 +204,5 @@ export function AddStudentDialog() {
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,4 +1,3 @@
-import { Suspense, ViewTransition } from "react";
 import {
   CreditCard,
   DollarSign,
@@ -6,6 +5,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
+import { Suspense, ViewTransition } from "react";
 import {
   getExpenses,
   getFinancialSummary,
@@ -70,7 +70,6 @@ async function FinancesContent() {
 
   return (
     <>
-
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">

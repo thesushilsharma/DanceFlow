@@ -3,7 +3,6 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { cacheLife, cacheTag, io, updateTag } from "next/cache";
 import { db } from "@/drizzle/db";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   classes,
   classSessions,
@@ -13,6 +12,7 @@ import {
   payments,
   students,
 } from "@/drizzle/schema";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { groupPaymentRows, type PaymentGroup } from "@/lib/group-payments";
 import {
   type EnrollmentLine,

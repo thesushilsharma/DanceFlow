@@ -3,7 +3,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
-import { toast } from "@/components/ui/toast";
 import { completePaymentGroup, voidPaymentGroup } from "@/app/actions/finances";
 import { EditPaymentDialog } from "@/components/finances/edit-payment-dialog";
 import { ReceiptDialog } from "@/components/finances/receipt-dialog";
@@ -19,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/date";
 import type { PaymentGroup } from "@/lib/group-payments";
 

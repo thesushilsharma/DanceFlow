@@ -1,38 +1,41 @@
-"use server"
+"use server";
 
-import { cacheLife, cacheTag, updateTag } from "next/cache"
-import { db } from "@/drizzle/db"
-import { offers } from "@/drizzle/schema"
-import { CACHE_TAGS } from "@/lib/cache-tags"
-import { eq, desc } from "drizzle-orm"
+import { desc, eq } from "drizzle-orm";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { db } from "@/drizzle/db";
+import { offers } from "@/drizzle/schema";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 
 export type Offer = {
-  id: string
-  title: string
-  description: string | null
-  offerType: string
-  discountType: string
-  discountValue: string
-  minPurchaseAmount: string | null
-  maxDiscountAmount: string | null
-  couponCode: string | null
-  usageLimit: number | null
-  usageCount: number | null
-  startDate: string
-  endDate: string | null
-  applicableTo: string[] | null
-  status: string
-  notes: string | null
-  createdAt: Date
-  updatedAt: Date
-}
+  id: string;
+  title: string;
+  description: string | null;
+  offerType: string;
+  discountType: string;
+  discountValue: string;
+  minPurchaseAmount: string | null;
+  maxDiscountAmount: string | null;
+  couponCode: string | null;
+  usageLimit: number | null;
+  usageCount: number | null;
+  startDate: string;
+  endDate: string | null;
+  applicableTo: string[] | null;
+  status: string;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 async function fetchOffersCached(): Promise<Offer[]> {
-  "use cache"
-  cacheTag(CACHE_TAGS.offers)
-  cacheLife("minutes")
+  "use cache";
+  cacheTag(CACHE_TAGS.offers);
+  cacheLife("minutes");
 
-  const allOffers = await db.select().from(offers).orderBy(desc(offers.createdAt))
+  const allOffers = await db
+    .select()
+    .from(offers)
+    .orderBy(desc(offers.createdAt));
   return allOffers.map((o) => ({
     id: o.id,
     title: o.title,
@@ -52,36 +55,43 @@ async function fetchOffersCached(): Promise<Offer[]> {
     notes: o.notes,
     createdAt: o.createdAt,
     updatedAt: o.updatedAt,
-  }))
+  }));
 }
 
 export async function getOffers(): Promise<Offer[]> {
   try {
-    return await fetchOffersCached()
+    return await fetchOffersCached();
   } catch (error) {
-    console.error("Failed to fetch offers:", error)
-    return []
+    console.error("Failed to fetch offers:", error);
+    return [];
   }
 }
 
 export async function createOffer(prevState: any, formData: FormData) {
   try {
-    const title = formData.get("title") as string
-    const description = formData.get("description") as string
-    const offerType = formData.get("offerType") as string
-    const discountType = formData.get("discountType") as string
-    const discountValue = formData.get("discountValue") as string
-    const minPurchaseAmount = formData.get("minPurchaseAmount") as string | null
-    const maxDiscountAmount = formData.get("maxDiscountAmount") as string | null
-    const couponCode = formData.get("couponCode") as string | null
-    const usageLimit = formData.get("usageLimit") as string | null
-    const startDate = formData.get("startDate") as string
-    const endDate = formData.get("endDate") as string | null
-    const status = (formData.get("status") as string) || "active"
-    const notes = formData.get("notes") as string | null
+    const title = formData.get("title") as string;
+    const description = formData.get("description") as string;
+    const offerType = formData.get("offerType") as string;
+    const discountType = formData.get("discountType") as string;
+    const discountValue = formData.get("discountValue") as string;
+    const minPurchaseAmount = formData.get("minPurchaseAmount") as
+      | string
+      | null;
+    const maxDiscountAmount = formData.get("maxDiscountAmount") as
+      | string
+      | null;
+    const couponCode = formData.get("couponCode") as string | null;
+    const usageLimit = formData.get("usageLimit") as string | null;
+    const startDate = formData.get("startDate") as string;
+    const endDate = formData.get("endDate") as string | null;
+    const status = (formData.get("status") as string) || "active";
+    const notes = formData.get("notes") as string | null;
 
     if (!title || !offerType || !discountValue || !startDate) {
-      return { success: false, error: "Title, type, discount value and start date are required" }
+      return {
+        success: false,
+        error: "Title, type, discount value and start date are required",
+      };
     }
 
     await db.insert(offers).values({
@@ -98,31 +108,39 @@ export async function createOffer(prevState: any, formData: FormData) {
       endDate: endDate || null,
       status,
       notes: notes || null,
-    })
+    });
 
-    updateTag(CACHE_TAGS.offers)
-    return { success: true, message: "Offer created successfully" }
+    updateTag(CACHE_TAGS.offers);
+    return { success: true, message: "Offer created successfully" };
   } catch (error) {
-    console.error("Failed to create offer:", error)
-    return { success: false, error: "Failed to create offer" }
+    console.error("Failed to create offer:", error);
+    return { success: false, error: "Failed to create offer" };
   }
 }
 
-export async function updateOffer(offerId: string, prevState: any, formData: FormData) {
+export async function updateOffer(
+  offerId: string,
+  prevState: any,
+  formData: FormData,
+) {
   try {
-    const title = formData.get("title") as string
-    const description = formData.get("description") as string
-    const offerType = formData.get("offerType") as string
-    const discountType = formData.get("discountType") as string
-    const discountValue = formData.get("discountValue") as string
-    const minPurchaseAmount = formData.get("minPurchaseAmount") as string | null
-    const maxDiscountAmount = formData.get("maxDiscountAmount") as string | null
-    const couponCode = formData.get("couponCode") as string | null
-    const usageLimit = formData.get("usageLimit") as string | null
-    const startDate = formData.get("startDate") as string
-    const endDate = formData.get("endDate") as string | null
-    const status = formData.get("status") as string
-    const notes = formData.get("notes") as string | null
+    const title = formData.get("title") as string;
+    const description = formData.get("description") as string;
+    const offerType = formData.get("offerType") as string;
+    const discountType = formData.get("discountType") as string;
+    const discountValue = formData.get("discountValue") as string;
+    const minPurchaseAmount = formData.get("minPurchaseAmount") as
+      | string
+      | null;
+    const maxDiscountAmount = formData.get("maxDiscountAmount") as
+      | string
+      | null;
+    const couponCode = formData.get("couponCode") as string | null;
+    const usageLimit = formData.get("usageLimit") as string | null;
+    const startDate = formData.get("startDate") as string;
+    const endDate = formData.get("endDate") as string | null;
+    const status = formData.get("status") as string;
+    const notes = formData.get("notes") as string | null;
 
     await db
       .update(offers)
@@ -142,35 +160,44 @@ export async function updateOffer(offerId: string, prevState: any, formData: For
         notes: notes || null,
         updatedAt: new Date(),
       })
-      .where(eq(offers.id, offerId))
+      .where(eq(offers.id, offerId));
 
-    updateTag(CACHE_TAGS.offers)
-    return { success: true, message: "Offer updated successfully" }
+    updateTag(CACHE_TAGS.offers);
+    return { success: true, message: "Offer updated successfully" };
   } catch (error) {
-    console.error("Failed to update offer:", error)
-    return { success: false, error: "Failed to update offer" }
+    console.error("Failed to update offer:", error);
+    return { success: false, error: "Failed to update offer" };
   }
 }
 
 export async function deleteOffer(offerId: string) {
   try {
-    await db.delete(offers).where(eq(offers.id, offerId))
-    updateTag(CACHE_TAGS.offers)
-    return { success: true, message: "Offer deleted successfully" }
+    await db.delete(offers).where(eq(offers.id, offerId));
+    updateTag(CACHE_TAGS.offers);
+    return { success: true, message: "Offer deleted successfully" };
   } catch (error) {
-    console.error("Failed to delete offer:", error)
-    return { success: false, error: "Failed to delete offer" }
+    console.error("Failed to delete offer:", error);
+    return { success: false, error: "Failed to delete offer" };
   }
 }
 
-export async function toggleOfferStatus(offerId: string, currentStatus: string) {
+export async function toggleOfferStatus(
+  offerId: string,
+  currentStatus: string,
+) {
   try {
-    const newStatus = currentStatus === "active" ? "inactive" : "active"
-    await db.update(offers).set({ status: newStatus, updatedAt: new Date() }).where(eq(offers.id, offerId))
-    updateTag(CACHE_TAGS.offers)
-    return { success: true, message: `Offer ${newStatus === "active" ? "activated" : "deactivated"}` }
+    const newStatus = currentStatus === "active" ? "inactive" : "active";
+    await db
+      .update(offers)
+      .set({ status: newStatus, updatedAt: new Date() })
+      .where(eq(offers.id, offerId));
+    updateTag(CACHE_TAGS.offers);
+    return {
+      success: true,
+      message: `Offer ${newStatus === "active" ? "activated" : "deactivated"}`,
+    };
   } catch (error) {
-    console.error("Failed to toggle offer status:", error)
-    return { success: false, error: "Failed to update offer status" }
+    console.error("Failed to toggle offer status:", error);
+    return { success: false, error: "Failed to update offer status" };
   }
 }

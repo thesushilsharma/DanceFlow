@@ -1,8 +1,9 @@
-"use client"
+"use client";
 
-import { useActionState, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Plus, Loader2 } from "lucide-react"
+import { Loader2, Plus } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { createOffer } from "@/app/actions/offers";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,18 +12,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { createOffer } from "@/app/actions/offers"
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 const OFFER_TYPES = [
   { value: "festive", label: "🎉 Festive Offer" },
@@ -32,7 +32,7 @@ const OFFER_TYPES = [
   { value: "student", label: "🎓 Student Offer" },
   { value: "flash", label: "⚡ Flash Sale" },
   { value: "other", label: "🏷️ Other" },
-]
+];
 
 const APPLICABLE_TO_OPTIONS = [
   { value: "all_classes", label: "All Classes" },
@@ -42,21 +42,21 @@ const APPLICABLE_TO_OPTIONS = [
   { value: "salsa", label: "Salsa" },
   { value: "membership", label: "Membership" },
   { value: "workshops", label: "Workshops" },
-]
+];
 
 export function AddOfferDialog() {
-  const [open, setOpen] = useState(false)
-  const [offerType, setOfferType] = useState("")
-  const [discountType, setDiscountType] = useState("percentage")
-  const [status, setStatus] = useState("active")
+  const [open, setOpen] = useState(false);
+  const [offerType, setOfferType] = useState("");
+  const [discountType, setDiscountType] = useState("percentage");
+  const [status, setStatus] = useState("active");
 
-  const [state, formAction, isPending] = useActionState(createOffer, null)
+  const [state, formAction, isPending] = useActionState(createOffer, null);
 
   useEffect(() => {
     if (state?.success) {
-      setOpen(false)
+      setOpen(false);
     }
-  }, [state])
+  }, [state]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -68,7 +68,8 @@ export function AddOfferDialog() {
         <DialogHeader>
           <DialogTitle>Create New Offer</DialogTitle>
           <DialogDescription>
-            Add a new promotional offer for your studio. Configure the discount type, validity period, and eligibility.
+            Add a new promotional offer for your studio. Configure the discount
+            type, validity period, and eligibility.
           </DialogDescription>
         </DialogHeader>
 
@@ -141,7 +142,9 @@ export function AddOfferDialog() {
                   fixed: "Fixed Amount (₹)",
                 }}
                 value={discountType}
-                onValueChange={(value) => value !== null && setDiscountType(value)}
+                onValueChange={(value) =>
+                  value !== null && setDiscountType(value)
+                }
               >
                 <SelectTrigger id="add-discount-type">
                   <SelectValue />
@@ -164,7 +167,9 @@ export function AddOfferDialog() {
                 min="0"
                 max={discountType === "percentage" ? "100" : undefined}
                 step="0.01"
-                placeholder={discountType === "percentage" ? "e.g. 20" : "e.g. 500"}
+                placeholder={
+                  discountType === "percentage" ? "e.g. 20" : "e.g. 500"
+                }
                 required
                 disabled={isPending}
               />
@@ -264,11 +269,18 @@ export function AddOfferDialog() {
           </div>
 
           {state?.error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">
+              {state.error}
+            </p>
           )}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              disabled={isPending}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending || !offerType}>
@@ -285,5 +297,5 @@ export function AddOfferDialog() {
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,46 +1,50 @@
-"use client"
+"use client";
 
-import { formatDate } from "@/lib/date"
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
+} from "@/components/ui/dialog";
+import { formatDate } from "@/lib/date";
 
 type Staff = {
-  id: string
-  name: string
-  email: string
-  phone: string | null
-  role: string
-  specializations: string[] | null
-  hireDate: string
-  status: string
-}
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: string;
+  specializations: string[] | null;
+  hireDate: string;
+  status: string;
+};
 
 const roleColors = {
   Owner: "bg-purple-500/10 text-purple-700 dark:text-purple-400",
   Instructor: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
   Admin: "bg-green-500/10 text-green-700 dark:text-green-400",
   Assistant: "bg-gray-500/10 text-gray-700 dark:text-gray-400",
-}
+};
 
 const statusColors = {
   active: "bg-green-500/10 text-green-700 dark:text-green-400",
   inactive: "bg-gray-500/10 text-gray-700 dark:text-gray-400",
   "on-leave": "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
-}
+};
 
 interface ViewStaffDialogProps {
-  staff: Staff | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  staff: Staff | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export function ViewStaffDialog({ staff, open, onOpenChange }: ViewStaffDialogProps) {
-  if (!staff) return null
+export function ViewStaffDialog({
+  staff,
+  open,
+  onOpenChange,
+}: ViewStaffDialogProps) {
+  if (!staff) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -53,7 +57,9 @@ export function ViewStaffDialog({ staff, open, onOpenChange }: ViewStaffDialogPr
             <span className="text-muted-foreground">Status</span>
             <Badge
               variant="secondary"
-              className={statusColors[staff.status as keyof typeof statusColors]}
+              className={
+                statusColors[staff.status as keyof typeof statusColors]
+              }
             >
               {staff.status}
             </Badge>
@@ -81,7 +87,9 @@ export function ViewStaffDialog({ staff, open, onOpenChange }: ViewStaffDialogPr
           </div>
           {staff.specializations && staff.specializations.length > 0 && (
             <div className="flex justify-between items-start gap-4">
-              <span className="text-muted-foreground shrink-0">Specializations</span>
+              <span className="text-muted-foreground shrink-0">
+                Specializations
+              </span>
               <div className="flex flex-wrap gap-1 justify-end">
                 {staff.specializations.map((s) => (
                   <Badge key={s} variant="outline" className="text-xs">
@@ -94,5 +102,5 @@ export function ViewStaffDialog({ staff, open, onOpenChange }: ViewStaffDialogPr
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

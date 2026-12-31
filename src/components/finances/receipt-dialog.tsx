@@ -186,7 +186,13 @@ export function ReceiptDialog({
             <Printer className="mr-2 h-4 w-4" />
             Print / PDF
           </Button>
-          <Button render={<a href={receiptEmailHref(group)} />} nativeButton={false}>
+          <Button
+            render={
+              // biome-ignore lint/a11y/useAnchorContent: content is injected via Base UI Button render prop
+              <a href={receiptEmailHref(group)} />
+            }
+            nativeButton={false}
+          >
             <Mail className="mr-2 h-4 w-4" />
             Email
           </Button>

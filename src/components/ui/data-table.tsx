@@ -1,25 +1,29 @@
-"use client"
+"use client";
 
-import * as React from "react"
 import {
-  useTable,
   type ColumnDef,
   type ColumnFiltersState,
   type ColumnVisibilityState,
   type RowData,
   type SortingState,
-} from "@tanstack/react-table"
-import { ChevronDown } from "lucide-react"
+  useTable,
+} from "@tanstack/react-table";
+import { ChevronDown } from "lucide-react";
+import * as React from "react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
+import {
+  type DataTableFeatures,
+  dataTableFeatures,
+} from "@/components/ui/data-table-features";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -27,16 +31,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import {
-  dataTableFeatures,
-  type DataTableFeatures,
-} from "@/components/ui/data-table-features"
+} from "@/components/ui/table";
 
 interface DataTableProps<TData extends RowData> {
-  columns: ColumnDef<DataTableFeatures, TData, any>[]
-  data: TData[]
-  searchKey?: string
+  columns: ColumnDef<DataTableFeatures, TData, any>[];
+  data: TData[];
+  searchKey?: string;
 }
 
 export function DataTable<TData extends RowData>({
@@ -44,13 +44,13 @@ export function DataTable<TData extends RowData>({
   data,
   searchKey,
 }: DataTableProps<TData>) {
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
+    [],
+  );
   const [columnVisibility, setColumnVisibility] =
-    React.useState<ColumnVisibilityState>({})
-  const [rowSelection, setRowSelection] = React.useState({})
+    React.useState<ColumnVisibilityState>({});
+  const [rowSelection, setRowSelection] = React.useState({});
 
   const table = useTable({
     features: dataTableFeatures,
@@ -66,7 +66,7 @@ export function DataTable<TData extends RowData>({
       columnVisibility,
       rowSelection,
     },
-  })
+  });
 
   return (
     <div className="w-full">
@@ -74,7 +74,9 @@ export function DataTable<TData extends RowData>({
         {searchKey && (
           <Input
             placeholder={`Search ${searchKey}...`}
-            value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
+            value={
+              (table.getColumn(searchKey)?.getFilterValue() as string) ?? ""
+            }
             onChange={(event) =>
               table.getColumn(searchKey)?.setFilterValue(event.target.value)
             }
@@ -104,7 +106,7 @@ export function DataTable<TData extends RowData>({
                     >
                       {column.id.replace(/_/g, " ")}
                     </DropdownMenuCheckboxItem>
-                  )
+                  );
                 })}
             </DropdownMenuGroup>
           </DropdownMenuContent>
@@ -122,7 +124,7 @@ export function DataTable<TData extends RowData>({
                         <table.FlexRender header={header} />
                       )}
                     </TableHead>
-                  )
+                  );
                 })}
               </TableRow>
             ))}
@@ -179,5 +181,5 @@ export function DataTable<TData extends RowData>({
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,7 +1,18 @@
-"use client"
+"use client";
 
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from "recharts"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 const data = [
   { month: "Jan", rate: 89 },
@@ -10,14 +21,14 @@ const data = [
   { month: "Apr", rate: 91 },
   { month: "May", rate: 90 },
   { month: "Jun", rate: 92 },
-]
+];
 
 const chartConfig = {
   rate: {
     label: "Attendance Rate",
     color: "hsl(var(--chart-3))",
   },
-}
+};
 
 export function AttendanceChart() {
   return (
@@ -38,5 +49,5 @@ export function AttendanceChart() {
         </LineChart>
       </ResponsiveContainer>
     </ChartContainer>
-  )
+  );
 }

@@ -1,9 +1,18 @@
 import { relations } from "drizzle-orm/relations";
 import {
-  students, enrollments, classes, staff, attendance, payments,
-  events, eventParticipants, documents, offers,
-  classSessions, offerClasses,
-} from "./schema"
+  attendance,
+  classes,
+  classSessions,
+  documents,
+  enrollments,
+  eventParticipants,
+  events,
+  offerClasses,
+  offers,
+  payments,
+  staff,
+  students,
+} from "./schema";
 
 export const studentsRelations = relations(students, ({ many }) => ({
   enrollments: many(enrollments),
@@ -11,12 +20,12 @@ export const studentsRelations = relations(students, ({ many }) => ({
   attendance: many(attendance),
   eventParticipants: many(eventParticipants),
   documents: many(documents),
-}))
+}));
 
 export const staffRelations = relations(staff, ({ many }) => ({
   classes: many(classes),
   documents: many(documents),
-}))
+}));
 
 export const classesRelations = relations(classes, ({ one, many }) => ({
   instructor: one(staff, {
@@ -27,16 +36,19 @@ export const classesRelations = relations(classes, ({ one, many }) => ({
   enrollments: many(enrollments),
   attendance: many(attendance),
   offerClasses: many(offerClasses),
-}))
+}));
 
 // A Session (Batch) belongs to one class and can have many enrollments
-export const classSessionsRelations = relations(classSessions, ({ one, many }) => ({
-  class: one(classes, {
-    fields: [classSessions.classId],
-    references: [classes.id],
+export const classSessionsRelations = relations(
+  classSessions,
+  ({ one, many }) => ({
+    class: one(classes, {
+      fields: [classSessions.classId],
+      references: [classes.id],
+    }),
+    enrollments: many(enrollments),
   }),
-  enrollments: many(enrollments),
-}))
+);
 
 export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
   student: one(students, {
@@ -55,7 +67,7 @@ export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
     fields: [enrollments.paymentId],
     references: [payments.id],
   }),
-}))
+}));
 
 export const attendanceRelations = relations(attendance, ({ one }) => ({
   student: one(students, {
@@ -66,7 +78,7 @@ export const attendanceRelations = relations(attendance, ({ one }) => ({
     fields: [attendance.classId],
     references: [classes.id],
   }),
-}))
+}));
 
 export const paymentsRelations = relations(payments, ({ one, many }) => ({
   student: one(students, {
@@ -86,12 +98,12 @@ export const paymentsRelations = relations(payments, ({ one, many }) => ({
     references: [offers.id],
   }),
   enrollments: many(enrollments),
-}))
+}));
 
 export const offersRelations = relations(offers, ({ many }) => ({
   payments: many(payments),
   offerClasses: many(offerClasses),
-}))
+}));
 
 // Join table: which classes are bundled in an offer
 export const offerClassesRelations = relations(offerClasses, ({ one }) => ({
@@ -103,22 +115,25 @@ export const offerClassesRelations = relations(offerClasses, ({ one }) => ({
     fields: [offerClasses.classId],
     references: [classes.id],
   }),
-}))
+}));
 
 export const eventsRelations = relations(events, ({ many }) => ({
   participants: many(eventParticipants),
-}))
+}));
 
-export const eventParticipantsRelations = relations(eventParticipants, ({ one }) => ({
-  event: one(events, {
-    fields: [eventParticipants.eventId],
-    references: [events.id],
+export const eventParticipantsRelations = relations(
+  eventParticipants,
+  ({ one }) => ({
+    event: one(events, {
+      fields: [eventParticipants.eventId],
+      references: [events.id],
+    }),
+    student: one(students, {
+      fields: [eventParticipants.studentId],
+      references: [students.id],
+    }),
   }),
-  student: one(students, {
-    fields: [eventParticipants.studentId],
-    references: [students.id],
-  }),
-}))
+);
 
 export const documentsRelations = relations(documents, ({ one }) => ({
   student: one(students, {
@@ -129,4 +144,4 @@ export const documentsRelations = relations(documents, ({ one }) => ({
     fields: [documents.staffId],
     references: [staff.id],
   }),
-}))
+}));

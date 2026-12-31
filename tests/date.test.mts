@@ -26,10 +26,7 @@ describe("date utilities", () => {
     assert.equal(parseDateSafe(""), null);
     const parsed = parseDate("2026-01-15T10:30:00Z");
     assert.equal(parsed.toISOString(), "2026-01-15T10:30:00.000Z");
-    assert.equal(
-      parseDateSafe("2026-01-15")?.getFullYear(),
-      2026,
-    );
+    assert.equal(parseDateSafe("2026-01-15")?.getFullYear(), 2026);
   });
 
   it("preserves calendar components across toUTC and toLocal", () => {

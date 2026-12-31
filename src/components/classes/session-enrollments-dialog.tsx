@@ -1,82 +1,113 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useTransition, useMemo, useCallback } from "react"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import {
-  Select, SelectContent, SelectItem, SelectTrigger,
-} from "@/components/ui/select"
-import {
-  Popover, PopoverContent, PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
-} from "@/components/ui/command"
-import { Input } from "@/components/ui/input"
-import { toast } from "@/components/ui/toast"
-import {
-  getSessionEnrollments,
-  addSessionEnrollment,
-  type ClassSession,
-} from "@/app/actions/sessions"
-import {
-  removeEnrollment,
-  updateEnrollmentStatus,
-} from "@/app/actions/classes"
-import { getStudents } from "@/app/actions/students"
-import {
-  Trash2, UserPlus, Loader2, ArrowUpDown, Check, ChevronsUpDown, Music2,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
 import {
   type ColumnDef,
   type SortingState,
   useTable,
-} from "@tanstack/react-table"
+} from "@tanstack/react-table";
 import {
-  dataTableFeatures,
+  ArrowUpDown,
+  Check,
+  ChevronsUpDown,
+  Loader2,
+  Music2,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
+import {
+  removeEnrollment,
+  updateEnrollmentStatus,
+} from "@/app/actions/classes";
+import {
+  addSessionEnrollment,
+  type ClassSession,
+  getSessionEnrollments,
+} from "@/app/actions/sessions";
+import { getStudents } from "@/app/actions/students";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
   type DataTableFeatures,
-} from "@/components/ui/data-table-features"
+  dataTableFeatures,
+} from "@/components/ui/data-table-features";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 
 type Enrollment = {
-  id: string
-  studentId: string
-  studentFirstName: string
-  studentLastName: string
-  studentEmail: string | null
-  studentLevel: string | null
-  enrollmentDate: string
-  status: string
-  paymentStatus: string
-  notes: string | null
-}
+  id: string;
+  studentId: string;
+  studentFirstName: string;
+  studentLastName: string;
+  studentEmail: string | null;
+  studentLevel: string | null;
+  enrollmentDate: string;
+  status: string;
+  paymentStatus: string;
+  notes: string | null;
+};
 
 type Student = {
-  id: string
-  firstName: string
-  lastName: string
-  email: string | null
-  level: string | null
-  status: string
-}
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  level: string | null;
+  status: string;
+};
 
 const statusColors: Record<string, string> = {
   active: "bg-green-500/10 text-green-700 dark:text-green-400",
   dropped: "bg-red-500/10 text-red-700 dark:text-red-400",
   completed: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
-}
+};
 const paymentStatusColors: Record<string, string> = {
   pending: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
   paid: "bg-green-500/10 text-green-700 dark:text-green-400",
   partial: "bg-orange-500/10 text-orange-700 dark:text-orange-400",
   overdue: "bg-red-500/10 text-red-700 dark:text-red-400",
-}
+};
 
 export function SessionEnrollmentsDialog({
   open,
@@ -86,86 +117,103 @@ export function SessionEnrollmentsDialog({
   classCapacity,
   onEnrolled,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  session: ClassSession
-  classId: string
-  classCapacity: number
-  onEnrolled?: () => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  session: ClassSession;
+  classId: string;
+  classCapacity: number;
+  onEnrolled?: () => void;
 }) {
-  const [isPending, startTransition] = useTransition()
-  const [enrollments, setEnrollments] = useState<Enrollment[]>([])
-  const [students, setStudents] = useState<Student[]>([])
-  const [selectedStudents, setSelectedStudents] = useState<string[]>([])
-  const [comboOpen, setComboOpen] = useState(false)
-  const [globalFilter, setGlobalFilter] = useState("")
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [isLoading, setIsLoading] = useState(false)
+  const [isPending, startTransition] = useTransition();
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
+  const [comboOpen, setComboOpen] = useState(false);
+  const [globalFilter, setGlobalFilter] = useState("");
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const maxCap = session.maxCapacity ?? classCapacity
+  const maxCap = session.maxCapacity ?? classCapacity;
 
   const loadData = useCallback(async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       const [enrolData, studentsData] = await Promise.all([
         getSessionEnrollments(session.id),
         getStudents(),
-      ])
-      setEnrollments(enrolData as Enrollment[])
-      const enrolledIds = new Set(enrolData.map((e) => e.studentId))
+      ]);
+      setEnrollments(enrolData as Enrollment[]);
+      const enrolledIds = new Set(enrolData.map((e) => e.studentId));
       setStudents(
         (studentsData as Student[]).filter(
-          (s) => !enrolledIds.has(s.id) && s.status === "active"
-        )
-      )
+          (s) => !enrolledIds.has(s.id) && s.status === "active",
+        ),
+      );
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }, [session.id])
+  }, [session.id]);
 
   useEffect(() => {
-    if (open) loadData()
-  }, [open, loadData])
+    if (open) loadData();
+  }, [open, loadData]);
 
   const handleEnroll = useCallback(() => {
     if (!selectedStudents.length) {
-      toast.add({ type: "error", description: "Select at least one student", priority: "high" })
-      return
+      toast.add({
+        type: "error",
+        description: "Select at least one student",
+        priority: "high",
+      });
+      return;
     }
     startTransition(async () => {
-      const r = await addSessionEnrollment(session.id, classId, selectedStudents)
+      const r = await addSessionEnrollment(
+        session.id,
+        classId,
+        selectedStudents,
+      );
       if (r.success) {
-        toast.add({ type: "success", description: "Students enrolled" })
-        setSelectedStudents([])
-        await loadData()
-        onEnrolled?.()
+        toast.add({ type: "success", description: "Students enrolled" });
+        setSelectedStudents([]);
+        await loadData();
+        onEnrolled?.();
       } else {
-        toast.add({ type: "error", description: r.error, priority: "high" })
+        toast.add({ type: "error", description: r.error, priority: "high" });
       }
-    })
-  }, [selectedStudents, session.id, classId, loadData, onEnrolled])
+    });
+  }, [selectedStudents, session.id, classId, loadData, onEnrolled]);
 
-  const handleRemove = useCallback((enrollmentId: string, name: string) => {
-    if (!confirm(`Remove ${name} from this session?`)) return
-    startTransition(async () => {
-      const r = await removeEnrollment(enrollmentId)
-      if (r.success) {
-        toast.add({ type: "success", description: "Removed" })
-        await loadData()
-        onEnrolled?.()
-      } else {
-        toast.add({ type: "error", description: r.error, priority: "high" })
-      }
-    })
-  }, [loadData, onEnrolled])
+  const handleRemove = useCallback(
+    (enrollmentId: string, name: string) => {
+      if (!confirm(`Remove ${name} from this session?`)) return;
+      startTransition(async () => {
+        const r = await removeEnrollment(enrollmentId);
+        if (r.success) {
+          toast.add({ type: "success", description: "Removed" });
+          await loadData();
+          onEnrolled?.();
+        } else {
+          toast.add({ type: "error", description: r.error, priority: "high" });
+        }
+      });
+    },
+    [loadData, onEnrolled],
+  );
 
-  const handleStatusChange = useCallback((id: string, status: string, paymentStatus: string) => {
-    startTransition(async () => {
-      const r = await updateEnrollmentStatus(id, status, paymentStatus)
-      if (r.success) { toast.add({ type: "success", description: "Updated" }); await loadData() }
-      else toast.add({ type: "error", description: r.error, priority: "high" })
-    })
-  }, [loadData])
+  const handleStatusChange = useCallback(
+    (id: string, status: string, paymentStatus: string) => {
+      startTransition(async () => {
+        const r = await updateEnrollmentStatus(id, status, paymentStatus);
+        if (r.success) {
+          toast.add({ type: "success", description: "Updated" });
+          await loadData();
+        } else
+          toast.add({ type: "error", description: r.error, priority: "high" });
+      });
+    },
+    [loadData],
+  );
 
   const columns = useMemo<ColumnDef<DataTableFeatures, Enrollment>[]>(
     () => [
@@ -173,8 +221,12 @@ export function SessionEnrollmentsDialog({
         id: "student",
         accessorFn: (r) => `${r.studentFirstName} ${r.studentLastName}`,
         header: ({ column }) => (
-          <Button variant="ghost" size="sm" className="-ml-3 h-8"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-3 h-8"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             Student <ArrowUpDown className="ml-2 h-3.5 w-3.5" />
           </Button>
         ),
@@ -183,7 +235,9 @@ export function SessionEnrollmentsDialog({
             <div className="font-medium text-sm">
               {r.original.studentFirstName} {r.original.studentLastName}
             </div>
-            <div className="text-xs text-muted-foreground">{r.original.studentEmail || "—"}</div>
+            <div className="text-xs text-muted-foreground">
+              {r.original.studentEmail || "—"}
+            </div>
           </div>
         ),
       },
@@ -192,10 +246,16 @@ export function SessionEnrollmentsDialog({
         header: "Level / Enrolled",
         cell: ({ row: r }) => (
           <div className="space-y-0.5">
-            {r.original.studentLevel
-              ? <Badge variant="outline" className="text-xs capitalize">{r.original.studentLevel}</Badge>
-              : <span className="text-xs text-muted-foreground">—</span>}
-            <div className="text-xs text-muted-foreground">{r.original.enrollmentDate}</div>
+            {r.original.studentLevel ? (
+              <Badge variant="outline" className="text-xs capitalize">
+                {r.original.studentLevel}
+              </Badge>
+            ) : (
+              <span className="text-xs text-muted-foreground">—</span>
+            )}
+            <div className="text-xs text-muted-foreground">
+              {r.original.enrollmentDate}
+            </div>
           </div>
         ),
       },
@@ -203,10 +263,19 @@ export function SessionEnrollmentsDialog({
         accessorKey: "status",
         header: "Status",
         cell: ({ row: r }) => (
-          <Select value={r.original.status} disabled={isPending}
-            onValueChange={(v) => v && handleStatusChange(r.original.id, v, r.original.paymentStatus)}>
+          <Select
+            value={r.original.status}
+            disabled={isPending}
+            onValueChange={(v) =>
+              v &&
+              handleStatusChange(r.original.id, v, r.original.paymentStatus)
+            }
+          >
             <SelectTrigger className="h-8 w-[110px] border-0 bg-transparent p-0 shadow-none focus:ring-0">
-              <Badge variant="secondary" className={statusColors[r.original.status]}>
+              <Badge
+                variant="secondary"
+                className={statusColors[r.original.status]}
+              >
                 {r.original.status}
               </Badge>
             </SelectTrigger>
@@ -222,10 +291,18 @@ export function SessionEnrollmentsDialog({
         accessorKey: "paymentStatus",
         header: "Payment",
         cell: ({ row: r }) => (
-          <Select value={r.original.paymentStatus} disabled={isPending}
-            onValueChange={(v) => v && handleStatusChange(r.original.id, r.original.status, v)}>
+          <Select
+            value={r.original.paymentStatus}
+            disabled={isPending}
+            onValueChange={(v) =>
+              v && handleStatusChange(r.original.id, r.original.status, v)
+            }
+          >
             <SelectTrigger className="h-8 w-[110px] border-0 bg-transparent p-0 shadow-none focus:ring-0">
-              <Badge variant="secondary" className={paymentStatusColors[r.original.paymentStatus]}>
+              <Badge
+                variant="secondary"
+                className={paymentStatusColors[r.original.paymentStatus]}
+              >
                 {r.original.paymentStatus}
               </Badge>
             </SelectTrigger>
@@ -242,18 +319,26 @@ export function SessionEnrollmentsDialog({
         id: "actions",
         cell: ({ row: r }) => (
           <div className="flex justify-end">
-            <Button variant="ghost" size="icon" disabled={isPending}
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={isPending}
               className="h-8 w-8 text-muted-foreground hover:text-destructive"
-              onClick={() => handleRemove(r.original.id,
-                `${r.original.studentFirstName} ${r.original.studentLastName}`)}>
+              onClick={() =>
+                handleRemove(
+                  r.original.id,
+                  `${r.original.studentFirstName} ${r.original.studentLastName}`,
+                )
+              }
+            >
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
         ),
       },
     ],
-    [isPending, handleStatusChange, handleRemove]
-  )
+    [isPending, handleStatusChange, handleRemove],
+  );
 
   const table = useTable({
     features: dataTableFeatures,
@@ -262,9 +347,9 @@ export function SessionEnrollmentsDialog({
     state: { sorting, globalFilter },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
-  })
+  });
 
-  const atCapacity = enrollments.length >= maxCap
+  const atCapacity = enrollments.length >= maxCap;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -278,7 +363,10 @@ export function SessionEnrollmentsDialog({
             </div>
             <DialogDescription className="flex items-center gap-3 mt-1">
               {session.songTitle && (
-                <span className="text-primary/80">♪ {session.songTitle}{session.artist ? ` — ${session.artist}` : ""}</span>
+                <span className="text-primary/80">
+                  ♪ {session.songTitle}
+                  {session.artist ? ` — ${session.artist}` : ""}
+                </span>
               )}
               <span className={atCapacity ? "text-yellow-600 font-medium" : ""}>
                 {enrollments.length} / {maxCap} enrolled
@@ -314,24 +402,41 @@ export function SessionEnrollmentsDialog({
                   </PopoverTrigger>
                   <PopoverContent className="w-full p-0" align="start">
                     <Command>
-                      <CommandInput placeholder="Search students…" className="h-9" />
+                      <CommandInput
+                        placeholder="Search students…"
+                        className="h-9"
+                      />
                       <CommandList>
                         <CommandEmpty>No available student found.</CommandEmpty>
                         <CommandGroup>
                           {students.map((s) => {
-                            const sel = selectedStudents.includes(s.id)
+                            const sel = selectedStudents.includes(s.id);
                             return (
-                              <CommandItem key={s.id}
+                              <CommandItem
+                                key={s.id}
                                 value={`${s.firstName} ${s.lastName} ${s.email ?? ""}`}
                                 onSelect={() =>
                                   setSelectedStudents((cur) =>
-                                    sel ? cur.filter((id) => id !== s.id) : [...cur, s.id]
-                                  )}>
-                                <Check className={cn("mr-2 h-4 w-4", sel ? "opacity-100" : "opacity-0")} />
+                                    sel
+                                      ? cur.filter((id) => id !== s.id)
+                                      : [...cur, s.id],
+                                  )
+                                }
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    sel ? "opacity-100" : "opacity-0",
+                                  )}
+                                />
                                 {s.firstName} {s.lastName}
-                                {s.level && <span className="ml-1 text-xs text-muted-foreground">({s.level})</span>}
+                                {s.level && (
+                                  <span className="ml-1 text-xs text-muted-foreground">
+                                    ({s.level})
+                                  </span>
+                                )}
                               </CommandItem>
-                            )
+                            );
                           })}
                         </CommandGroup>
                       </CommandList>
@@ -339,10 +444,16 @@ export function SessionEnrollmentsDialog({
                   </PopoverContent>
                 </Popover>
               </div>
-              <Button onClick={handleEnroll}
+              <Button
+                onClick={handleEnroll}
                 disabled={isPending || !selectedStudents.length || atCapacity}
-                className="h-9 shrink-0 gap-2">
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+                className="h-9 shrink-0 gap-2"
+              >
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <UserPlus className="h-4 w-4" />
+                )}
                 Enrol
               </Button>
             </div>
@@ -356,11 +467,15 @@ export function SessionEnrollmentsDialog({
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-3">
-                <Input placeholder="Filter enrolled students…" value={globalFilter}
+                <Input
+                  placeholder="Filter enrolled students…"
+                  value={globalFilter}
                   onChange={(e) => setGlobalFilter(e.target.value)}
-                  className="h-8 max-w-xs text-sm" />
+                  className="h-8 max-w-xs text-sm"
+                />
                 <span className="text-xs text-muted-foreground">
-                  {table.getFilteredRowModel().rows.length} of {enrollments.length}
+                  {table.getFilteredRowModel().rows.length} of{" "}
+                  {enrollments.length}
                 </span>
               </div>
               <div className="rounded-lg border">
@@ -370,7 +485,9 @@ export function SessionEnrollmentsDialog({
                       <TableRow key={hg.id} className="hover:bg-transparent">
                         {hg.headers.map((h) => (
                           <TableHead key={h.id}>
-                            {h.isPlaceholder ? null : <table.FlexRender header={h} />}
+                            {h.isPlaceholder ? null : (
+                              <table.FlexRender header={h} />
+                            )}
                           </TableHead>
                         ))}
                       </TableRow>
@@ -389,7 +506,10 @@ export function SessionEnrollmentsDialog({
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                        <TableCell
+                          colSpan={columns.length}
+                          className="h-24 text-center text-muted-foreground"
+                        >
                           No students enrolled yet
                         </TableCell>
                       </TableRow>
@@ -402,5 +522,5 @@ export function SessionEnrollmentsDialog({
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

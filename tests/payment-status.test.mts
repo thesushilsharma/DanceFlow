@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  REVENUE_PAYMENT_STATUSES,
   normalizePaymentDisplayStatus,
+  REVENUE_PAYMENT_STATUSES,
 } from "../src/lib/payment-status";
 
 describe("payment-status", () => {

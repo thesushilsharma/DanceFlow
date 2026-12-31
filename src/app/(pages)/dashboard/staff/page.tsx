@@ -1,10 +1,10 @@
-import { Suspense } from "react"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Plus } from "lucide-react"
-import { StaffTable } from "@/components/staff/staff-table"
-import { AddStaffDialog } from "@/components/staff/add-staff-dialog"
-import { getStaff } from "@/app/actions/staff"
+import { Plus } from "lucide-react";
+import { Suspense } from "react";
+import { getStaff } from "@/app/actions/staff";
+import { AddStaffDialog } from "@/components/staff/add-staff-dialog";
+import { StaffTable } from "@/components/staff/staff-table";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function StaffPage() {
   return (
@@ -12,7 +12,9 @@ export default function StaffPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Staff</h1>
-          <p className="text-muted-foreground mt-1">Manage instructors and administrative staff</p>
+          <p className="text-muted-foreground mt-1">
+            Manage instructors and administrative staff
+          </p>
         </div>
         <AddStaffDialog>
           <Button>
@@ -26,10 +28,10 @@ export default function StaffPage() {
         <StaffContent />
       </Suspense>
     </div>
-  )
+  );
 }
 
 async function StaffContent() {
-  const staff = await getStaff()
-  return <StaffTable initialStaff={staff} />
+  const staff = await getStaff();
+  return <StaffTable initialStaff={staff} />;
 }

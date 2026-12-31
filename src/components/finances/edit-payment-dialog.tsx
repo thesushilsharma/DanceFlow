@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { toast } from "@/components/ui/toast";
 import { updatePaymentGroup } from "@/app/actions/finances";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "@/components/ui/toast";
 import type { PaymentGroup } from "@/lib/group-payments";
 
 export function EditPaymentDialog({

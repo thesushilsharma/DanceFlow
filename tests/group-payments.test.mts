@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { groupPaymentRows } from "../src/lib/group-payments";
 
-function baseRow(overrides: Partial<Parameters<typeof groupPaymentRows>[0][number]> = {}) {
+function baseRow(
+  overrides: Partial<Parameters<typeof groupPaymentRows>[0][number]> = {},
+) {
   return {
     id: "pay-1",
     paymentGroupId: null,

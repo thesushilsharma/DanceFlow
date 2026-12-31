@@ -1,8 +1,8 @@
-import pg from "pg";
-import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
 import dotenv from "dotenv";
+import { readFileSync } from "fs";
+import { dirname, join } from "path";
+import pg from "pg";
+import { fileURLToPath } from "url";
 
 // Load env
 dotenv.config({ path: ".env.local" });

@@ -1,8 +1,16 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useEffect, useRef, useOptimistic, startTransition, useActionState } from "react"
-import { Button } from "@/components/ui/button"
+import type React from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+} from "react";
+import { updateClass } from "@/app/actions/classes";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,8 +18,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/dialog";
 import {
   Field,
   FieldDescription,
@@ -20,37 +27,43 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-} from "@/components/ui/field"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { updateClass } from "@/app/actions/classes"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
 type FormState = {
-  success?: boolean
-  error?: string
-} | null
+  success?: boolean;
+  error?: string;
+} | null;
 
 type OptimisticState = {
-  isSubmitting: boolean
-  message?: string
-}
+  isSubmitting: boolean;
+  message?: string;
+};
 
 type ClassData = {
-  id: string
-  name: string
-  type: string
-  level: string | null
-  dayOfWeek: string
-  startTime: string
-  endTime: string
-  room: string | null
-  capacity: number
-  tuition: string | null
-  status: string
-  description?: string | null
-  instructorId?: string | null
-}
+  id: string;
+  name: string;
+  type: string;
+  level: string | null;
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  room: string | null;
+  capacity: number;
+  tuition: string | null;
+  status: string;
+  description?: string | null;
+  instructorId?: string | null;
+};
 
 export function EditClassDialog({
   open,
@@ -58,88 +71,103 @@ export function EditClassDialog({
   classData,
   staff,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  classData: ClassData
-  staff: Array<{ id: string; firstName: string; lastName: string }>
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  classData: ClassData;
+  staff: Array<{ id: string; firstName: string; lastName: string }>;
 }) {
-  const formRef = useRef<HTMLFormElement>(null)
+  const formRef = useRef<HTMLFormElement>(null);
 
   // State for Select components
-  const [type, setType] = useState<string>(classData.type)
-  const [level, setLevel] = useState<string>(classData.level || "")
-  const [dayOfWeek, setDayOfWeek] = useState<string>(classData.dayOfWeek)
-  const [instructorId, setInstructorId] = useState<string>(classData.instructorId || "")
-  const [status, setStatus] = useState<string>(classData.status)
+  const [type, setType] = useState<string>(classData.type);
+  const [level, setLevel] = useState<string>(classData.level || "");
+  const [dayOfWeek, setDayOfWeek] = useState<string>(classData.dayOfWeek);
+  const [instructorId, setInstructorId] = useState<string>(
+    classData.instructorId || "",
+  );
+  const [status, setStatus] = useState<string>(classData.status);
 
   // useActionState for form state management
   const [state, formAction, isPending] = useActionState<FormState, FormData>(
     async (prevState: FormState, formData: FormData) => {
-      return await updateClass(classData.id, prevState, formData)
+      return await updateClass(classData.id, prevState, formData);
     },
-    null
-  )
+    null,
+  );
 
   // useOptimistic for immediate UI feedback
-  const [optimisticState, setOptimisticState] = useOptimistic<OptimisticState, OptimisticState>(
+  const [optimisticState, setOptimisticState] = useOptimistic<
+    OptimisticState,
+    OptimisticState
+  >(
     { isSubmitting: false },
-    (_currentState, optimisticValue) => optimisticValue
-  )
+    (_currentState, optimisticValue) => optimisticValue,
+  );
 
   // Reset form when dialog closes
   useEffect(() => {
     if (!open) {
-      setType(classData.type)
-      setLevel(classData.level || "")
-      setDayOfWeek(classData.dayOfWeek)
-      setInstructorId(classData.instructorId || "")
-      setStatus(classData.status)
+      setType(classData.type);
+      setLevel(classData.level || "");
+      setDayOfWeek(classData.dayOfWeek);
+      setInstructorId(classData.instructorId || "");
+      setStatus(classData.status);
       if (formRef.current) {
-        formRef.current.reset()
+        formRef.current.reset();
       }
     }
-  }, [open, classData])
+  }, [open, classData]);
 
   // Handle success/error states
   useEffect(() => {
     if (state?.success && open) {
-      toast.add({ type: "success", description: "Class updated successfully" })
-      onOpenChange(false)
+      toast.add({ type: "success", description: "Class updated successfully" });
+      onOpenChange(false);
       startTransition(() => {
-        setOptimisticState({ isSubmitting: false })
-      })
+        setOptimisticState({ isSubmitting: false });
+      });
     } else if (state?.error && open) {
-      toast.add({ type: "error", description: state.error, priority: "high" })
+      toast.add({ type: "error", description: state.error, priority: "high" });
       startTransition(() => {
-        setOptimisticState({ isSubmitting: false })
-      })
+        setOptimisticState({ isSubmitting: false });
+      });
     }
-  }, [state, open, onOpenChange, setOptimisticState])
+  }, [state, open, onOpenChange, setOptimisticState]);
 
   const handleFormAction = async (formData: FormData) => {
     // Client-side validation
     if (!type) {
-      toast.add({ type: "error", description: "Please select a class type", priority: "high" })
-      return
+      toast.add({
+        type: "error",
+        description: "Please select a class type",
+        priority: "high",
+      });
+      return;
     }
     if (!dayOfWeek) {
-      toast.add({ type: "error", description: "Please select a day of week", priority: "high" })
-      return
+      toast.add({
+        type: "error",
+        description: "Please select a day of week",
+        priority: "high",
+      });
+      return;
     }
 
     startTransition(() => {
-      setOptimisticState({ isSubmitting: true, message: "Updating class..." })
-    })
+      setOptimisticState({ isSubmitting: true, message: "Updating class..." });
+    });
 
-    await formAction(formData)
-  }
+    await formAction(formData);
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Class</DialogTitle>
-          <DialogDescription>Update the class details and schedule.</DialogDescription>
+          <DialogDescription>
+            Update the class details and schedule.
+          </DialogDescription>
         </DialogHeader>
         <form ref={formRef} action={handleFormAction}>
           {/* Hidden inputs for Select values */}
@@ -152,7 +180,9 @@ export function EditClassDialog({
           <FieldGroup className="py-4">
             <FieldSet>
               <FieldLegend>Class Information</FieldLegend>
-              <FieldDescription>Update the basic details for this class.</FieldDescription>
+              <FieldDescription>
+                Update the basic details for this class.
+              </FieldDescription>
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor="name">Class Name</FieldLabel>
@@ -181,18 +211,25 @@ export function EditClassDialog({
                         lyrical: "Lyrical",
                       }}
                       value={type}
-                      onValueChange={(value) => value !== null && setType(value)}
+                      onValueChange={(value) =>
+                        value !== null && setType(value)
+                      }
                       required
                       disabled={isPending || optimisticState.isSubmitting}
                     >
-                      <SelectTrigger id="type" aria-invalid={!type && state?.error ? true : undefined}>
+                      <SelectTrigger
+                        id="type"
+                        aria-invalid={!type && state?.error ? true : undefined}
+                      >
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="ballet">Ballet</SelectItem>
                         <SelectItem value="hip-hop">Hip Hop</SelectItem>
                         <SelectItem value="jazz">Jazz</SelectItem>
-                        <SelectItem value="contemporary">Contemporary</SelectItem>
+                        <SelectItem value="contemporary">
+                          Contemporary
+                        </SelectItem>
                         <SelectItem value="tap">Tap</SelectItem>
                         <SelectItem value="lyrical">Lyrical</SelectItem>
                       </SelectContent>
@@ -215,7 +252,9 @@ export function EditClassDialog({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
-                        <SelectItem value="intermediate">Intermediate</SelectItem>
+                        <SelectItem value="intermediate">
+                          Intermediate
+                        </SelectItem>
                         <SelectItem value="advanced">Advanced</SelectItem>
                       </SelectContent>
                     </Select>
@@ -238,7 +277,9 @@ export function EditClassDialog({
 
             <FieldSet>
               <FieldLegend>Schedule</FieldLegend>
-              <FieldDescription>Update the day, time, and location for the class.</FieldDescription>
+              <FieldDescription>
+                Update the day, time, and location for the class.
+              </FieldDescription>
               <FieldGroup>
                 <div className="grid grid-cols-2 gap-4">
                   <Field>
@@ -254,13 +295,17 @@ export function EditClassDialog({
                         sunday: "Sunday",
                       }}
                       value={dayOfWeek}
-                      onValueChange={(value) => value !== null && setDayOfWeek(value)}
+                      onValueChange={(value) =>
+                        value !== null && setDayOfWeek(value)
+                      }
                       required
                       disabled={isPending || optimisticState.isSubmitting}
                     >
                       <SelectTrigger
                         id="dayOfWeek"
-                        aria-invalid={!dayOfWeek && state?.error ? true : undefined}
+                        aria-invalid={
+                          !dayOfWeek && state?.error ? true : undefined
+                        }
                       >
                         <SelectValue placeholder="Select day" />
                       </SelectTrigger>
@@ -318,7 +363,9 @@ export function EditClassDialog({
 
             <FieldSet>
               <FieldLegend>Enrollment & Pricing</FieldLegend>
-              <FieldDescription>Configure capacity, instructor, and pricing details.</FieldDescription>
+              <FieldDescription>
+                Configure capacity, instructor, and pricing details.
+              </FieldDescription>
               <FieldGroup>
                 <div className="grid grid-cols-2 gap-4">
                   <Field>
@@ -381,7 +428,9 @@ export function EditClassDialog({
                         full: "Full",
                       }}
                       value={status}
-                      onValueChange={(value) => value !== null && setStatus(value)}
+                      onValueChange={(value) =>
+                        value !== null && setStatus(value)
+                      }
                       disabled={isPending || optimisticState.isSubmitting}
                     >
                       <SelectTrigger id="status">
@@ -407,12 +456,17 @@ export function EditClassDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isPending || optimisticState.isSubmitting}>
-              {isPending || optimisticState.isSubmitting ? "Updating..." : "Update Class"}
+            <Button
+              type="submit"
+              disabled={isPending || optimisticState.isSubmitting}
+            >
+              {isPending || optimisticState.isSubmitting
+                ? "Updating..."
+                : "Update Class"}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

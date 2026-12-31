@@ -1,5 +1,5 @@
-import pg from "pg";
 import dotenv from "dotenv";
+import pg from "pg";
 
 dotenv.config({ path: ".env.local" });
 
@@ -40,7 +40,9 @@ ALTER TABLE "enrollments"
 
 try {
   await pool.query(sql);
-  console.log("✅  class_sessions, offer_classes tables created; enrollments updated.");
+  console.log(
+    "✅  class_sessions, offer_classes tables created; enrollments updated.",
+  );
 } catch (err) {
   console.error("❌  Migration error:", err.message);
 } finally {
