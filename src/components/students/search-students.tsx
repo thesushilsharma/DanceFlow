@@ -1,22 +1,17 @@
 "use client";
 
 import { Search } from "lucide-react";
-import type { Route } from "next";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { parseAsString, useQueryState } from "nuqs";
 import { Input } from "@/components/ui/input";
 
 export function SearchStudents() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  const handleSearch = (term: string) => {
-    startTransition(() => {
-      const params = new URLSearchParams();
-      if (term) params.set("q", term);
-      router.push(`/dashboard/students?${params.toString()}` as Route);
-    });
-  };
+  const [query, setQuery] = useQueryState(
+    "q",
+    parseAsString.withDefault("").withOptions({
+      shallow: false,
+      throttleMs: 300,
+    }),
+  );
 
   return (
     <div className="flex items-center gap-4">
@@ -25,7 +20,8 @@ export function SearchStudents() {
         <Input
           placeholder="Search students..."
           className="pl-9"
-          onChange={(e) => handleSearch(e.target.value)}
+          value={query}
+          onChange={(e) => setQuery(e.target.value || null)}
         />
       </div>
     </div>

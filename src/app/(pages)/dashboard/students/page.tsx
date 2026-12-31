@@ -20,7 +20,9 @@ export default function StudentsPage({
         <AddStudentDialog />
       </div>
 
-      <SearchStudents />
+      <Suspense fallback={<Skeleton className="h-10 max-w-sm" />}>
+        <SearchStudents />
+      </Suspense>
 
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>
         <StudentsList searchParams={searchParams} />

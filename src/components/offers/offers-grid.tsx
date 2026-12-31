@@ -20,6 +20,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { parseAsString, useQueryStates } from "nuqs";
 import { useState, useTransition } from "react";
 import {
   deleteOffer,
@@ -363,9 +364,12 @@ interface OffersGridProps {
 }
 
 export function OffersGrid({ initialOffers }: OffersGridProps) {
-  const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [{ q: search, type: typeFilter, status: statusFilter }, setFilters] =
+    useQueryStates({
+      q: parseAsString.withDefault(""),
+      type: parseAsString.withDefault("all"),
+      status: parseAsString.withDefault("all"),
+    });
 
   const filtered = initialOffers.filter((o) => {
     const matchSearch =
@@ -391,7 +395,7 @@ export function OffersGrid({ initialOffers }: OffersGridProps) {
             id="offers-search"
             placeholder="Search by title, code or description…"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => setFilters({ q: e.target.value || null })}
             className="pl-8"
           />
         </div>
@@ -404,7 +408,9 @@ export function OffersGrid({ initialOffers }: OffersGridProps) {
             })),
           ]}
           value={typeFilter}
-          onValueChange={(value) => value !== null && setTypeFilter(value)}
+          onValueChange={(value) =>
+            value !== null && setFilters({ type: value })
+          }
         >
           <SelectTrigger id="offers-type-filter" className="w-44">
             <SelectValue placeholder="All types" />
@@ -427,7 +433,9 @@ export function OffersGrid({ initialOffers }: OffersGridProps) {
             expired: "Expired",
           }}
           value={statusFilter}
-          onValueChange={(value) => value !== null && setStatusFilter(value)}
+          onValueChange={(value) =>
+            value !== null && setFilters({ status: value })
+          }
         >
           <SelectTrigger id="offers-status-filter" className="w-36">
             <SelectValue placeholder="All statuses" />

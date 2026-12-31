@@ -3,6 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { ArrowUpDown, CalendarIcon } from "lucide-react";
+import { parseAsIsoDate, parseAsString, useQueryState } from "nuqs";
 import {
   useCallback,
   useEffect,
@@ -63,10 +64,13 @@ const statusOptions: {
 ];
 
 export function AttendanceTracker({ classes }: { classes: any[] }) {
-  const [date, setDate] = useState<Date>(new Date());
-  const [selectedClass, setSelectedClass] = useState(
-    classes[0]?.id?.toString() || "",
+  const defaultClass = classes[0]?.id?.toString() || "";
+  const [dateParam, setDateParam] = useQueryState("date", parseAsIsoDate);
+  const [selectedClass, setSelectedClass] = useQueryState(
+    "class",
+    parseAsString.withDefault(defaultClass),
   );
+  const date = useMemo(() => dateParam ?? new Date(), [dateParam]);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
   const [isPending, startTransition] = useTransition();
 
@@ -235,7 +239,7 @@ export function AttendanceTracker({ classes }: { classes: any[] }) {
             <Calendar
               mode="single"
               selected={date}
-              onSelect={(day) => day && setDate(day)}
+              onSelect={(day) => day && setDateParam(day)}
               autoFocus
             />
           </PopoverContent>
