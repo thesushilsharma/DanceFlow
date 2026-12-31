@@ -83,8 +83,8 @@ export function ViewStaffDialog({ staff, open, onOpenChange }: ViewStaffDialogPr
             <div className="flex justify-between items-start gap-4">
               <span className="text-muted-foreground shrink-0">Specializations</span>
               <div className="flex flex-wrap gap-1 justify-end">
-                {staff.specializations.map((s, i) => (
-                  <Badge key={i} variant="outline" className="text-xs">
+                {staff.specializations.map((s) => (
+                  <Badge key={s} variant="outline" className="text-xs">
                     {s}
                   </Badge>
                 ))}

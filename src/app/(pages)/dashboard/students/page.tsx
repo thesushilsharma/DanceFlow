@@ -1,12 +1,12 @@
 
+import { Suspense } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
 import { StudentTable } from "@/components/students/student-table"
 import { AddStudentDialog } from "@/components/students/add-student-dialog"
 import { getStudents } from "@/app/actions/students"
 import { SearchStudents } from "@/components/students/search-students"
 
-export default async function StudentsPage() {
-  const students = await getStudents()
-
+export default function StudentsPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -19,7 +19,14 @@ export default async function StudentsPage() {
 
       <SearchStudents />
 
-      <StudentTable students={students} />
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <StudentsList />
+      </Suspense>
     </div>
   )
+}
+
+async function StudentsList() {
+  const students = await getStudents()
+  return <StudentTable students={students} />
 }

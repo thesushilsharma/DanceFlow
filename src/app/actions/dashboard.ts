@@ -1,45 +1,42 @@
 "use server"
 
+import { io } from "next/cache"
 import { db } from "@/drizzle/db"
 import { students, classes, payments, attendance, enrollments, events } from "@/drizzle/schema"
 import { eq, gte, sql, desc, and, inArray } from "drizzle-orm"
 import { REVENUE_PAYMENT_STATUSES } from "@/lib/payment-status"
 
 export async function getDashboardStats() {
+  await io()
   try {
-    // Get total students count
-    const studentCount = await db.select({ count: sql<number>`count(*)` }).from(students)
-
-    // Get active classes count
-    const classCount = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(classes)
-      .where(eq(classes.status, "active"))
-
-    // Get current month's revenue
     const now = new Date()
     const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0]
 
-    const revenue = await db
-      .select({ total: sql<string>`COALESCE(sum(CAST(${payments.amount} AS DECIMAL)), 0)` })
-      .from(payments)
-      .where(
-        and(
-          gte(payments.paymentDate, firstDayOfMonth),
-          inArray(payments.status, [...REVENUE_PAYMENT_STATUSES])
-        )
-      )
-
-    // Get attendance rate for current month
-    const totalAttendance = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(attendance)
-      .where(gte(attendance.attendanceDate, firstDayOfMonth))
-
-    const presentCount = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(attendance)
-      .where(and(gte(attendance.attendanceDate, firstDayOfMonth), eq(attendance.status, "present")))
+    const [studentCount, classCount, revenue, totalAttendance, presentCount] =
+      await Promise.all([
+        db.select({ count: sql<number>`count(*)` }).from(students),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(classes)
+          .where(eq(classes.status, "active")),
+        db
+          .select({ total: sql<string>`COALESCE(sum(CAST(${payments.amount} AS DECIMAL)), 0)` })
+          .from(payments)
+          .where(
+            and(
+              gte(payments.paymentDate, firstDayOfMonth),
+              inArray(payments.status, [...REVENUE_PAYMENT_STATUSES])
+            )
+          ),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(attendance)
+          .where(gte(attendance.attendanceDate, firstDayOfMonth)),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(attendance)
+          .where(and(gte(attendance.attendanceDate, firstDayOfMonth), eq(attendance.status, "present"))),
+      ])
 
     const attendanceRate =
       totalAttendance[0]?.count > 0 ? Math.round(((presentCount[0]?.count || 0) / totalAttendance[0].count) * 100) : 0
@@ -83,6 +80,7 @@ export async function getRecentEnrollments() {
 }
 
 export async function getUpcomingEvents() {
+  await io()
   try {
     const today = new Date().toISOString().split("T")[0]
 

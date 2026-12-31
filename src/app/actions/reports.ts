@@ -1,29 +1,32 @@
 "use server"
 
+import { io } from "next/cache"
 import { db } from "@/drizzle/db"
 import { classes, payments, expenses, attendance, enrollments } from "@/drizzle/schema"
 import { sql, gte, eq, and, inArray } from "drizzle-orm"
 import { REVENUE_PAYMENT_STATUSES } from "@/lib/payment-status"
 
 export async function getFinancialStats() {
+  await io()
   try {
     const now = new Date()
     const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0]
 
-    const revenue = await db
-      .select({ total: sql<string>`COALESCE(sum(CAST(${payments.amount} AS DECIMAL)), 0)` })
-      .from(payments)
-      .where(
-        and(
-          gte(payments.paymentDate, firstDayOfMonth),
-          inArray(payments.status, [...REVENUE_PAYMENT_STATUSES])
-        )
-      )
-
-    const expensesTotal = await db
-      .select({ total: sql<string>`COALESCE(sum(CAST(${expenses.amount} AS DECIMAL)), 0)` })
-      .from(expenses)
-      .where(gte(expenses.expenseDate, firstDayOfMonth))
+    const [revenue, expensesTotal] = await Promise.all([
+      db
+        .select({ total: sql<string>`COALESCE(sum(CAST(${payments.amount} AS DECIMAL)), 0)` })
+        .from(payments)
+        .where(
+          and(
+            gte(payments.paymentDate, firstDayOfMonth),
+            inArray(payments.status, [...REVENUE_PAYMENT_STATUSES])
+          )
+        ),
+      db
+        .select({ total: sql<string>`COALESCE(sum(CAST(${expenses.amount} AS DECIMAL)), 0)` })
+        .from(expenses)
+        .where(gte(expenses.expenseDate, firstDayOfMonth)),
+    ])
 
     const totalRevenue = Number.parseFloat(revenue[0]?.total || "0")
     const totalExpenses = Number.parseFloat(expensesTotal[0]?.total || "0")
@@ -65,24 +68,25 @@ export async function getClassPerformance() {
 }
 
 export async function getAttendanceStats() {
+  await io()
   try {
     const now = new Date()
     const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0]
 
-    const totalAttendance = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(attendance)
-      .where(gte(attendance.attendanceDate, firstDayOfMonth))
-
-    const presentCount = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(attendance)
-      .where(and(gte(attendance.attendanceDate, firstDayOfMonth), eq(attendance.status, "present")))
-
-    const lateCount = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(attendance)
-      .where(and(gte(attendance.attendanceDate, firstDayOfMonth), eq(attendance.status, "late")))
+    const [totalAttendance, presentCount, lateCount] = await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(attendance)
+        .where(gte(attendance.attendanceDate, firstDayOfMonth)),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(attendance)
+        .where(and(gte(attendance.attendanceDate, firstDayOfMonth), eq(attendance.status, "present"))),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(attendance)
+        .where(and(gte(attendance.attendanceDate, firstDayOfMonth), eq(attendance.status, "late"))),
+    ])
 
     const total = totalAttendance[0]?.count || 0
     const present = presentCount[0]?.count || 0
@@ -104,6 +108,7 @@ export async function getAttendanceStats() {
 }
 
 export async function getMonthlyRevenueData() {
+  await io()
   try {
     const now = new Date()
     const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString().split("T")[0]
@@ -133,6 +138,7 @@ export async function getMonthlyRevenueData() {
 }
 
 export async function getEnrollmentTrends() {
+  await io()
   try {
     const now = new Date()
     const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1).toISOString().split("T")[0]

@@ -1,27 +1,27 @@
-import { Button } from "@/components/ui/button"
+import { Suspense, ViewTransition } from "react"
+import { io } from "next/cache"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Tag, TrendingUp, CheckCircle, Clock } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Tag, TrendingUp, CheckCircle, Clock } from "lucide-react"
 import { AddOfferDialog } from "@/components/offers/add-offer-dialog"
 import { OffersGrid } from "@/components/offers/offers-grid"
 import { getOffers } from "@/app/actions/offers"
 
-export default async function OffersPage() {
-  const offers = await getOffers()
+function OffersSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+      </div>
+      <Skeleton className="h-80 w-full" />
+    </div>
+  )
+}
 
-  const activeOffers = offers.filter((o) => {
-    const isExpired = o.endDate && new Date(o.endDate) < new Date()
-    return o.status === "active" && !isExpired
-  })
-
-  const scheduledOffers = offers.filter((o) => o.status === "scheduled")
-
-  const expiredOffers = offers.filter((o) => {
-    const isExpired = o.endDate && new Date(o.endDate) < new Date()
-    return isExpired || o.status === "expired"
-  })
-
-  const totalUsage = offers.reduce((sum, o) => sum + (o.usageCount ?? 0), 0)
-
+export default function OffersPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-start justify-between">
@@ -33,6 +33,38 @@ export default async function OffersPage() {
         </div>
         <AddOfferDialog />
       </div>
+
+      <Suspense
+        fallback={
+          <ViewTransition exit="vt-slide-down" default="none">
+            <OffersSkeleton />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="vt-slide-up" default="none">
+          <OffersContent />
+        </ViewTransition>
+      </Suspense>
+    </div>
+  )
+}
+
+async function OffersContent() {
+  await io()
+  const offers = await getOffers()
+  const now = new Date()
+
+  const activeOffers = offers.filter((o) => {
+    const isExpired = o.endDate && new Date(o.endDate) < now
+    return o.status === "active" && !isExpired
+  })
+
+  const scheduledOffers = offers.filter((o) => o.status === "scheduled")
+
+  const totalUsage = offers.reduce((sum, o) => sum + (o.usageCount ?? 0), 0)
+
+  return (
+    <>
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -87,6 +119,6 @@ export default async function OffersPage() {
 
       {/* Offers grid with filters */}
       <OffersGrid initialOffers={offers} />
-    </div>
+    </>
   )
 }

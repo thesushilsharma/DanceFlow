@@ -1,8 +1,9 @@
 "use server";
 
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { cacheLife, cacheTag, io, updateTag } from "next/cache";
 import { db } from "@/drizzle/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   classes,
   classSessions,
@@ -44,52 +45,62 @@ function parsePaymentRecordStatus(status: string): PaymentRecordStatus | null {
 }
 
 function revalidateFinancePaths() {
-  revalidatePath("/dashboard/finances");
-  revalidatePath("/dashboard/classes");
-  revalidatePath("/dashboard/students");
+  updateTag(CACHE_TAGS.finances);
+  updateTag(CACHE_TAGS.classes);
+  updateTag(CACHE_TAGS.students);
+  updateTag(CACHE_TAGS.dashboard);
+  updateTag(CACHE_TAGS.reports);
+}
+
+async function fetchGroupedPaymentsCached(): Promise<PaymentGroup[]> {
+  "use cache";
+  cacheTag(CACHE_TAGS.finances);
+  cacheLife("minutes");
+
+  const rows = await db
+    .select({
+      id: payments.id,
+      paymentGroupId: payments.paymentGroupId,
+      amount: payments.amount,
+      discountAmount: payments.discountAmount,
+      paymentDate: payments.paymentDate,
+      status: payments.status,
+      paymentMethod: payments.paymentMethod,
+      paymentType: payments.paymentType,
+      receiptNumber: payments.receiptNumber,
+      referenceNumber: payments.referenceNumber,
+      notes: payments.notes,
+      studentId: payments.studentId,
+      classId: payments.classId,
+      sessionId: payments.sessionId,
+      studentFirstName: students.firstName,
+      studentLastName: students.lastName,
+      studentEmail: students.email,
+      className: classes.name,
+      sessionName: classSessions.name,
+      offerTitle: offers.title,
+    })
+    .from(payments)
+    .leftJoin(students, eq(payments.studentId, students.id))
+    .leftJoin(classes, eq(payments.classId, classes.id))
+    .leftJoin(classSessions, eq(payments.sessionId, classSessions.id))
+    .leftJoin(offers, eq(payments.offerId, offers.id))
+    .orderBy(
+      sql`${payments.paymentDate} desc`,
+      sql`${payments.createdAt} desc`,
+    );
+
+  return groupPaymentRows(
+    rows.map((row) => ({
+      ...row,
+      paymentDate: row.paymentDate ? String(row.paymentDate) : null,
+    })),
+  );
 }
 
 export async function getGroupedPayments(): Promise<PaymentGroup[]> {
   try {
-    const rows = await db
-      .select({
-        id: payments.id,
-        paymentGroupId: payments.paymentGroupId,
-        amount: payments.amount,
-        discountAmount: payments.discountAmount,
-        paymentDate: payments.paymentDate,
-        status: payments.status,
-        paymentMethod: payments.paymentMethod,
-        paymentType: payments.paymentType,
-        receiptNumber: payments.receiptNumber,
-        referenceNumber: payments.referenceNumber,
-        notes: payments.notes,
-        studentId: payments.studentId,
-        classId: payments.classId,
-        sessionId: payments.sessionId,
-        studentFirstName: students.firstName,
-        studentLastName: students.lastName,
-        studentEmail: students.email,
-        className: classes.name,
-        sessionName: classSessions.name,
-        offerTitle: offers.title,
-      })
-      .from(payments)
-      .leftJoin(students, eq(payments.studentId, students.id))
-      .leftJoin(classes, eq(payments.classId, classes.id))
-      .leftJoin(classSessions, eq(payments.sessionId, classSessions.id))
-      .leftJoin(offers, eq(payments.offerId, offers.id))
-      .orderBy(
-        sql`${payments.paymentDate} desc`,
-        sql`${payments.createdAt} desc`,
-      );
-
-    return groupPaymentRows(
-      rows.map((row) => ({
-        ...row,
-        paymentDate: row.paymentDate ? String(row.paymentDate) : null,
-      })),
-    );
+    return await fetchGroupedPaymentsCached();
   } catch (error) {
     console.error("Error fetching payments:", error);
     return [];
@@ -129,21 +140,29 @@ export async function getPaymentGroupByKey(
   return groups.find((g) => g.groupKey === groupKey) ?? null;
 }
 
+async function fetchExpensesCached() {
+  "use cache";
+  cacheTag(CACHE_TAGS.finances);
+  cacheLife("minutes");
+
+  const allExpenses = await db.select().from(expenses);
+  return allExpenses.map((expense) => ({
+    id: expense.id,
+    category: expense.category,
+    description: expense.description,
+    amount: expense.amount,
+    netAmount: expense.netAmount,
+    vatAmount: expense.vatAmount,
+    date: String(expense.expenseDate),
+    vendor: expense.vendor,
+    paymentMethod: expense.paymentMethod,
+    notes: expense.notes,
+  }));
+}
+
 export async function getExpenses() {
   try {
-    const allExpenses = await db.select().from(expenses);
-    return allExpenses.map((expense) => ({
-      id: expense.id,
-      category: expense.category,
-      description: expense.description,
-      amount: expense.amount,
-      netAmount: expense.netAmount,
-      vatAmount: expense.vatAmount,
-      date: String(expense.expenseDate),
-      vendor: expense.vendor,
-      paymentMethod: expense.paymentMethod,
-      notes: expense.notes,
-    }));
+    return await fetchExpensesCached();
   } catch (error) {
     console.error("Error fetching expenses:", error);
     return [];
@@ -151,39 +170,41 @@ export async function getExpenses() {
 }
 
 export async function getFinancialSummary() {
+  await io();
   try {
     const currentMonth = `${new Date().toISOString().slice(0, 7)}-01`;
 
-    const [revenueResult] = await db
-      .select({
-        total: sql<string>`cast(sum(${payments.amount}) as text)`,
-      })
-      .from(payments)
-      .where(
-        and(
-          gte(payments.paymentDate, currentMonth),
-          inArray(payments.status, [...REVENUE_PAYMENT_STATUSES]),
-        ),
-      );
-
-    const [expensesResult] = await db
-      .select({
-        total: sql<string>`cast(sum(${expenses.amount}) as text)`,
-      })
-      .from(expenses)
-      .where(gte(expenses.expenseDate, currentMonth));
-
-    const [outstandingResult] = await db
-      .select({
-        total: sql<string>`cast(sum(${payments.amount}) as text)`,
-      })
-      .from(payments)
-      .where(
-        and(
-          gte(payments.paymentDate, currentMonth),
-          eq(payments.status, "pending"),
-        ),
-      );
+    const [[revenueResult], [expensesResult], [outstandingResult]] =
+      await Promise.all([
+        db
+          .select({
+            total: sql<string>`cast(sum(${payments.amount}) as text)`,
+          })
+          .from(payments)
+          .where(
+            and(
+              gte(payments.paymentDate, currentMonth),
+              inArray(payments.status, [...REVENUE_PAYMENT_STATUSES]),
+            ),
+          ),
+        db
+          .select({
+            total: sql<string>`cast(sum(${expenses.amount}) as text)`,
+          })
+          .from(expenses)
+          .where(gte(expenses.expenseDate, currentMonth)),
+        db
+          .select({
+            total: sql<string>`cast(sum(${payments.amount}) as text)`,
+          })
+          .from(payments)
+          .where(
+            and(
+              gte(payments.paymentDate, currentMonth),
+              eq(payments.status, "pending"),
+            ),
+          ),
+      ]);
 
     const totalRevenue = Number.parseFloat(revenueResult?.total || "0");
     const totalExpenses = Number.parseFloat(expensesResult?.total || "0");
@@ -602,7 +623,7 @@ export async function createExpense(
       notes: notes || undefined,
     });
 
-    revalidatePath("/dashboard/finances");
+    revalidateFinancePaths();
     return { success: true };
   } catch (error) {
     console.error("Error creating expense:", error);

@@ -1,12 +1,12 @@
+import { Suspense } from "react"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Plus } from "lucide-react"
 import { StaffTable } from "@/components/staff/staff-table"
 import { AddStaffDialog } from "@/components/staff/add-staff-dialog"
 import { getStaff } from "@/app/actions/staff"
 
-export default async function StaffPage() {
-  const staff = await getStaff()
-
+export default function StaffPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -22,7 +22,14 @@ export default async function StaffPage() {
         </AddStaffDialog>
       </div>
 
-      <StaffTable initialStaff={staff} />
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <StaffContent />
+      </Suspense>
     </div>
   )
+}
+
+async function StaffContent() {
+  const staff = await getStaff()
+  return <StaffTable initialStaff={staff} />
 }

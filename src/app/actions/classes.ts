@@ -1,37 +1,50 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
 import { classes, enrollments, staff, students } from "@/drizzle/schema"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { eq, sql, inArray, and } from "drizzle-orm"
+
+async function fetchClassesCached() {
+  "use cache"
+  cacheTag(CACHE_TAGS.classes)
+  cacheLife("minutes")
+
+  return db
+    .select({
+      id: classes.id,
+      name: classes.name,
+      type: classes.classType,
+      level: classes.level,
+      dayOfWeek: classes.dayOfWeek,
+      startTime: classes.startTime,
+      endTime: classes.endTime,
+      room: classes.room,
+      capacity: classes.maxCapacity,
+      tuition: classes.tuitionFee,
+      status: classes.status,
+      instructorId: classes.instructorId,
+      instructorFirstName: staff.firstName,
+      instructorLastName: staff.lastName,
+      description: classes.description,
+      enrollmentCount: sql<number>`cast(count(${enrollments.id}) as integer)`,
+    })
+    .from(classes)
+    .leftJoin(staff, eq(classes.instructorId, staff.id))
+    .leftJoin(enrollments, eq(classes.id, enrollments.classId))
+    .groupBy(classes.id, staff.id)
+}
+
+function invalidateClassTags() {
+  updateTag(CACHE_TAGS.classes)
+  updateTag(CACHE_TAGS.dashboard)
+  updateTag(CACHE_TAGS.reports)
+}
 
 export async function getClasses() {
   try {
-    const classesWithDetails = await db
-      .select({
-        id: classes.id,
-        name: classes.name,
-        type: classes.classType,
-        level: classes.level,
-        dayOfWeek: classes.dayOfWeek,
-        startTime: classes.startTime,
-        endTime: classes.endTime,
-        room: classes.room,
-        capacity: classes.maxCapacity,
-        tuition: classes.tuitionFee,
-        status: classes.status,
-        instructorId: classes.instructorId,
-        instructorFirstName: staff.firstName,
-        instructorLastName: staff.lastName,
-        description: classes.description,
-        enrollmentCount: sql<number>`cast(count(${enrollments.id}) as integer)`,
-      })
-      .from(classes)
-      .leftJoin(staff, eq(classes.instructorId, staff.id))
-      .leftJoin(enrollments, eq(classes.id, enrollments.classId))
-      .groupBy(classes.id, staff.id)
-
-    return classesWithDetails
+    return await fetchClassesCached()
   } catch (error) {
     console.error("Error fetching classes:", error)
     return []
@@ -93,7 +106,7 @@ export async function createClass(
       status,
     })
 
-    revalidatePath("/dashboard/classes")
+    invalidateClassTags()
     return { success: true }
   } catch (error) {
     console.error("Error creating class:", error)
@@ -104,7 +117,7 @@ export async function createClass(
 export async function deleteClass(id: string) {
   try {
     await db.delete(classes).where(eq(classes.id, id))
-    revalidatePath("/dashboard/classes")
+    invalidateClassTags()
     return { success: true }
   } catch (error) {
     console.error("Error deleting class:", error)
@@ -172,7 +185,7 @@ export async function updateClass(
       })
       .where(eq(classes.id, id))
 
-    revalidatePath("/dashboard/classes")
+    invalidateClassTags()
     return { success: true }
   } catch (error) {
     console.error("Error updating class:", error)
@@ -249,7 +262,7 @@ export async function addEnrollment(classId: string, studentIds: string[]) {
 
     await db.insert(enrollments).values(newEnrollments)
 
-    revalidatePath("/dashboard/classes")
+    invalidateClassTags()
     return { success: true }
   } catch (error) {
     console.error("Error adding enrollment:", error)
@@ -260,7 +273,7 @@ export async function addEnrollment(classId: string, studentIds: string[]) {
 export async function removeEnrollment(enrollmentId: string) {
   try {
     await db.delete(enrollments).where(eq(enrollments.id, enrollmentId))
-    revalidatePath("/dashboard/classes")
+    invalidateClassTags()
     return { success: true }
   } catch (error) {
     console.error("Error removing enrollment:", error)
@@ -283,7 +296,7 @@ export async function updateEnrollmentStatus(
       })
       .where(eq(enrollments.id, enrollmentId))
 
-    revalidatePath("/dashboard/classes")
+    invalidateClassTags()
     return { success: true }
   } catch (error) {
     console.error("Error updating enrollment status:", error)

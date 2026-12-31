@@ -1,3 +1,4 @@
+import { Suspense, ViewTransition } from "react";
 import {
   CreditCard,
   DollarSign,
@@ -16,9 +17,49 @@ import { ExpensesTable } from "@/components/finances/expenses-table";
 import { PaymentsTable } from "@/components/finances/payments-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export default async function FinancesPage() {
+function FinancesSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+      </div>
+      <Skeleton className="h-96 w-full" />
+    </div>
+  );
+}
+
+export default function FinancesPage() {
+  return (
+    <div className="p-6 space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Finances</h1>
+        <p className="text-muted-foreground mt-1">
+          Track payments, expenses, and financial reports
+        </p>
+      </div>
+
+      <Suspense
+        fallback={
+          <ViewTransition exit="vt-slide-down" default="none">
+            <FinancesSkeleton />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="vt-slide-up" default="none">
+          <FinancesContent />
+        </ViewTransition>
+      </Suspense>
+    </div>
+  );
+}
+
+async function FinancesContent() {
   const [paymentGroups, expenses, summary] = await Promise.all([
     getGroupedPayments(),
     getExpenses(),
@@ -28,13 +69,7 @@ export default async function FinancesPage() {
   const { totalRevenue, totalExpenses, netProfit, outstanding } = summary;
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Finances</h1>
-        <p className="text-muted-foreground mt-1">
-          Track payments, expenses, and financial reports
-        </p>
-      </div>
+    <>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -121,6 +156,6 @@ export default async function FinancesPage() {
           <ExpensesTable initialExpenses={expenses} />
         </TabsContent>
       </Tabs>
-    </div>
+    </>
   );
 }

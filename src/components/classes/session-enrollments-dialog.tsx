@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
-import { useRouter } from "next/navigation"
 import {
   getSessionEnrollments,
   addSessionEnrollment,
@@ -94,7 +93,6 @@ export function SessionEnrollmentsDialog({
   classCapacity: number
   onEnrolled?: () => void
 }) {
-  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [enrollments, setEnrollments] = useState<Enrollment[]>([])
   const [students, setStudents] = useState<Student[]>([])
@@ -141,12 +139,11 @@ export function SessionEnrollmentsDialog({
         setSelectedStudents([])
         await loadData()
         onEnrolled?.()
-        router.refresh()
       } else {
         toast.add({ type: "error", description: r.error, priority: "high" })
       }
     })
-  }, [selectedStudents, session.id, classId, loadData, onEnrolled, router])
+  }, [selectedStudents, session.id, classId, loadData, onEnrolled])
 
   const handleRemove = useCallback((enrollmentId: string, name: string) => {
     if (!confirm(`Remove ${name} from this session?`)) return
@@ -156,12 +153,11 @@ export function SessionEnrollmentsDialog({
         toast.add({ type: "success", description: "Removed" })
         await loadData()
         onEnrolled?.()
-        router.refresh()
       } else {
         toast.add({ type: "error", description: r.error, priority: "high" })
       }
     })
-  }, [loadData, onEnrolled, router])
+  }, [loadData, onEnrolled])
 
   const handleStatusChange = useCallback((id: string, status: string, paymentStatus: string) => {
     startTransition(async () => {

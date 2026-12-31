@@ -1,12 +1,12 @@
+import { Suspense } from "react"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Plus } from "lucide-react"
 import { EventsGrid } from "@/components/events/events-grid"
 import { AddEventDialog } from "@/components/events/add-event-dialog"
 import { getEvents } from "@/app/actions/events"
 
-export default async function EventsPage() {
-  const events = await getEvents()
-
+export default function EventsPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -22,7 +22,14 @@ export default async function EventsPage() {
         </AddEventDialog>
       </div>
 
-      <EventsGrid initialEvents={events ?? []} />
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <EventsContent />
+      </Suspense>
     </div>
   )
+}
+
+async function EventsContent() {
+  const events = await getEvents()
+  return <EventsGrid initialEvents={events ?? []} />
 }

@@ -1,11 +1,11 @@
 
+import { Suspense } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
 import { DocumentsTable } from "@/components/documents/documents-table"
 import { UploadDocumentDialog } from "@/components/documents/upload-document-dialog"
 import { getDocuments } from "@/app/actions/documents"
 
-export default async function DocumentsPage() {
-  const documents = await getDocuments()
-
+export default function DocumentsPage() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -16,7 +16,14 @@ export default async function DocumentsPage() {
         <UploadDocumentDialog />
       </div>
 
-      <DocumentsTable initialDocuments={documents ?? []} />
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <DocumentsContent />
+      </Suspense>
     </div>
   )
+}
+
+async function DocumentsContent() {
+  const documents = await getDocuments()
+  return <DocumentsTable initialDocuments={documents ?? []} />
 }

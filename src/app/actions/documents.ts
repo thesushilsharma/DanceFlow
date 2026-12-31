@@ -1,47 +1,56 @@
 "use server"
 
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
 import { documents, students } from "@/drizzle/schema"
-import { revalidatePath } from "next/cache"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { eq, desc } from "drizzle-orm"
 import fs from "fs/promises"
 import path from "path"
 
+async function fetchDocumentsCached() {
+  "use cache"
+  cacheTag(CACHE_TAGS.documents)
+  cacheLife("minutes")
+
+  const allDocuments = await db
+    .select({
+      id: documents.id,
+      title: documents.title,
+      documentType: documents.documentType,
+      fileName: documents.fileName,
+      fileUrl: documents.fileUrl,
+      fileSize: documents.fileSize,
+      uploadedBy: documents.uploadedBy,
+      uploadedAt: documents.uploadedAt,
+      studentId: documents.studentId,
+      studentFirstName: students.firstName,
+      studentLastName: students.lastName,
+      studentEmail: students.email,
+    })
+    .from(documents)
+    .leftJoin(students, eq(documents.studentId, students.id))
+    .orderBy(desc(documents.uploadedAt))
+
+  return allDocuments.map((doc) => ({
+    id: doc.id,
+    title: doc.title,
+    documentType: doc.documentType as "contract" | "waiver" | "medical" | "certificate" | "other",
+    fileName: doc.fileName,
+    fileUrl: doc.fileUrl,
+    fileSize: doc.fileSize,
+    uploadedBy: doc.uploadedBy,
+    uploadedAt: doc.uploadedAt,
+    studentId: doc.studentId,
+    studentFirstName: doc.studentFirstName,
+    studentLastName: doc.studentLastName,
+    studentEmail: doc.studentEmail,
+  }))
+}
+
 export async function getDocuments() {
   try {
-    const allDocuments = await db
-      .select({
-        id: documents.id,
-        title: documents.title,
-        documentType: documents.documentType,
-        fileName: documents.fileName,
-        fileUrl: documents.fileUrl,
-        fileSize: documents.fileSize,
-        uploadedBy: documents.uploadedBy,
-        uploadedAt: documents.uploadedAt,
-        studentId: documents.studentId,
-        studentFirstName: students.firstName,
-        studentLastName: students.lastName,
-        studentEmail: students.email,
-      })
-      .from(documents)
-      .leftJoin(students, eq(documents.studentId, students.id))
-      .orderBy(desc(documents.uploadedAt))
-
-    return allDocuments.map((doc) => ({
-      id: doc.id,
-      title: doc.title,
-      documentType: doc.documentType as "contract" | "waiver" | "medical" | "certificate" | "other",
-      fileName: doc.fileName,
-      fileUrl: doc.fileUrl,
-      fileSize: doc.fileSize,
-      uploadedBy: doc.uploadedBy,
-      uploadedAt: doc.uploadedAt,
-      studentId: doc.studentId,
-      studentFirstName: doc.studentFirstName,
-      studentLastName: doc.studentLastName,
-      studentEmail: doc.studentEmail,
-    }))
+    return await fetchDocumentsCached()
   } catch (error) {
     console.error("Failed to fetch documents:", error)
     return []
@@ -83,7 +92,7 @@ export async function uploadDocument(prevState: any, formData: FormData) {
       description: notes,
     })
 
-    revalidatePath("/dashboard/documents")
+    updateTag(CACHE_TAGS.documents)
     return { success: true, message: "Document uploaded successfully" }
   } catch (error) {
     console.error("Failed to upload document:", error)
@@ -94,7 +103,7 @@ export async function uploadDocument(prevState: any, formData: FormData) {
 export async function deleteDocument(documentId: string) {
   try {
     await db.delete(documents).where(eq(documents.id, documentId))
-    revalidatePath("/dashboard/documents")
+    updateTag(CACHE_TAGS.documents)
     return { success: true, message: "Document deleted successfully" }
   } catch (error) {
     console.error("Failed to delete document:", error)

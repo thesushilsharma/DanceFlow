@@ -26,7 +26,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { createClass } from "@/app/actions/classes"
 import { toast } from "@/components/ui/toast"
-import { useRouter } from "next/navigation"
 
 type FormState = {
   success?: boolean
@@ -44,7 +43,6 @@ export function AddClassDialog({
   staff: Array<{ id: string; firstName: string; lastName: string }>
 }) {
   const [open, setOpen] = useState(false)
-  const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
 
   // State for Select components (they don't work with native form submission)
@@ -82,7 +80,6 @@ export function AddClassDialog({
     if (state?.success && open) {
       toast.add({ type: "success", description: "Class created successfully" })
       setOpen(false)
-      router.refresh()
       // Reset optimistic state
       startTransition(() => {
         setOptimisticState({ isSubmitting: false })
@@ -94,7 +91,7 @@ export function AddClassDialog({
         setOptimisticState({ isSubmitting: false })
       })
     }
-  }, [state, open, router, setOptimisticState])
+  }, [state, open, setOptimisticState])
 
   // Wrapper form action that handles optimistic updates and validation
   // Following React 19 pattern: validation happens in the action, not onSubmit

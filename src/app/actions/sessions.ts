@@ -1,7 +1,8 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { classSessions, classes, enrollments, students } from "@/drizzle/schema"
 import { eq, and, sql, inArray, asc } from "drizzle-orm"
 
@@ -139,7 +140,9 @@ export async function createSession(
       notes,
     })
 
-    revalidatePath("/dashboard/classes")
+    updateTag(CACHE_TAGS.classes)
+    updateTag(CACHE_TAGS.dashboard)
+    updateTag(CACHE_TAGS.reports)
     return { success: true }
   } catch (error) {
     console.error("Error creating session:", error)
@@ -188,7 +191,9 @@ export async function updateSession(
       })
       .where(eq(classSessions.id, sessionId))
 
-    revalidatePath("/dashboard/classes")
+    updateTag(CACHE_TAGS.classes)
+    updateTag(CACHE_TAGS.dashboard)
+    updateTag(CACHE_TAGS.reports)
     return { success: true }
   } catch (error) {
     console.error("Error updating session:", error)
@@ -211,7 +216,9 @@ export async function deleteSession(sessionId: string) {
     }
 
     await db.delete(classSessions).where(eq(classSessions.id, sessionId))
-    revalidatePath("/dashboard/classes")
+    updateTag(CACHE_TAGS.classes)
+    updateTag(CACHE_TAGS.dashboard)
+    updateTag(CACHE_TAGS.reports)
     return { success: true }
   } catch (error) {
     console.error("Error deleting session:", error)
@@ -282,7 +289,9 @@ export async function addSessionEnrollment(
       }))
     )
 
-    revalidatePath("/dashboard/classes")
+    updateTag(CACHE_TAGS.classes)
+    updateTag(CACHE_TAGS.dashboard)
+    updateTag(CACHE_TAGS.reports)
     return { success: true }
   } catch (error) {
     console.error("Error adding session enrollment:", error)
@@ -340,7 +349,9 @@ export async function renewSessionEnrollments(
       }))
     )
 
-    revalidatePath("/dashboard/classes")
+    updateTag(CACHE_TAGS.classes)
+    updateTag(CACHE_TAGS.dashboard)
+    updateTag(CACHE_TAGS.reports)
     return { success: true, count: toEnroll.length }
   } catch (error) {
     console.error("Error renewing enrollments:", error)

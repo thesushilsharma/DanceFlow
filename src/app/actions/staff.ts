@@ -1,18 +1,31 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
-import { staff } from  "@/drizzle/schema"
+import { staff } from "@/drizzle/schema"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { eq } from "drizzle-orm"
+
+async function fetchStaffCached() {
+  "use cache"
+  cacheTag(CACHE_TAGS.staff)
+  cacheLife("minutes")
+
+  const staffData = await db.select().from(staff)
+  return staffData.map((s) => ({
+    ...s,
+    name: `${s.firstName} ${s.lastName}`,
+  }))
+}
+
+function invalidateStaffTags() {
+  updateTag(CACHE_TAGS.staff)
+  updateTag(CACHE_TAGS.classes)
+}
 
 export async function getStaff() {
   try {
-    const staffData = await db.select().from(staff)
-    // Transform data to include name field for table display
-    return staffData.map((s) => ({
-      ...s,
-      name: `${s.firstName} ${s.lastName}`,
-    }))
+    return await fetchStaffCached()
   } catch (error) {
     console.error("Error fetching staff:", error)
     throw new Error("Failed to fetch staff")
@@ -48,7 +61,7 @@ export async function createStaff(formData: FormData) {
       status,
     })
 
-    revalidatePath("/dashboard/staff")
+    invalidateStaffTags()
     return { success: true }
   } catch (error) {
     console.error("Error creating staff:", error)
@@ -59,7 +72,7 @@ export async function createStaff(formData: FormData) {
 export async function deleteStaff(id: string) {
   try {
     await db.delete(staff).where(eq(staff.id, id))
-    revalidatePath("/dashboard/staff")
+    invalidateStaffTags()
     return { success: true }
   } catch (error) {
     console.error("Error deleting staff:", error)
@@ -86,7 +99,7 @@ export async function updateStaff(id: string, formData: FormData) {
       .set({ firstName, lastName, email, phone, role, specializations, status })
       .where(eq(staff.id, id))
 
-    revalidatePath("/dashboard/staff")
+    invalidateStaffTags()
     return { success: true }
   } catch (error) {
     console.error("Error updating staff:", error)

@@ -25,7 +25,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { updateClass } from "@/app/actions/classes"
 import { toast } from "@/components/ui/toast"
-import { useRouter } from "next/navigation"
 
 type FormState = {
   success?: boolean
@@ -64,7 +63,6 @@ export function EditClassDialog({
   classData: ClassData
   staff: Array<{ id: string; firstName: string; lastName: string }>
 }) {
-  const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
 
   // State for Select components
@@ -107,7 +105,6 @@ export function EditClassDialog({
     if (state?.success && open) {
       toast.add({ type: "success", description: "Class updated successfully" })
       onOpenChange(false)
-      router.refresh()
       startTransition(() => {
         setOptimisticState({ isSubmitting: false })
       })
@@ -117,7 +114,7 @@ export function EditClassDialog({
         setOptimisticState({ isSubmitting: false })
       })
     }
-  }, [state, open, router, onOpenChange, setOptimisticState])
+  }, [state, open, onOpenChange, setOptimisticState])
 
   const handleFormAction = async (formData: FormData) => {
     // Client-side validation

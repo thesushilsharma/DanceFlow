@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ClassTable } from "@/components/classes/class-table"
 import { ClassCalendar } from "@/components/classes/class-calendar"
@@ -5,7 +7,15 @@ import { AddClassDialog } from "@/components/classes/add-class-dialog"
 import { getClasses } from "@/app/actions/classes"
 import { getStaff } from "@/app/actions/staff"
 
-export default async function ClassesPage() {
+export default function ClassesPage() {
+  return (
+    <Suspense fallback={<div className="p-6"><Skeleton className="h-96 w-full" /></div>}>
+      <ClassesContent />
+    </Suspense>
+  )
+}
+
+async function ClassesContent() {
   const [classes, staff] = await Promise.all([getClasses(), getStaff()])
 
   return (

@@ -105,8 +105,8 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
           const sp = row.original.specializations;
           return sp && sp.length > 0 ? (
             <div className="flex flex-wrap gap-1">
-              {sp.map((spec: string, i: number) => (
-                <Badge key={i} variant="outline" className="text-xs">
+              {sp.map((spec: string) => (
+                <Badge key={spec} variant="outline" className="text-xs">
                   {spec}
                 </Badge>
               ))}

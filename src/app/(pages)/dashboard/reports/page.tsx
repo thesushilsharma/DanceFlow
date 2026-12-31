@@ -1,4 +1,6 @@
+import { Suspense, ViewTransition } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { EnrollmentChart } from "@/components/reports/enrollment-chart"
 import { RevenueChart } from "@/components/reports/revenue-chart"
@@ -6,7 +8,30 @@ import { AttendanceChart } from "@/components/reports/attendance-chart"
 import { ClassPopularityChart } from "@/components/reports/class-popularity-chart"
 import { getFinancialStats, getClassPerformance, getAttendanceStats } from "@/app/actions/reports"
 
-export default async function ReportsPage() {
+export default function ReportsPage() {
+  return (
+    <div className="p-6 space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Reports & Analytics</h1>
+        <p className="text-muted-foreground mt-1">View insights and performance metrics</p>
+      </div>
+
+      <Suspense
+        fallback={
+          <ViewTransition exit="vt-slide-down" default="none">
+            <Skeleton className="h-[520px] w-full" />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="vt-slide-up" default="none">
+          <ReportsContent />
+        </ViewTransition>
+      </Suspense>
+    </div>
+  )
+}
+
+async function ReportsContent() {
   const [financial, classPerformance, attendanceStats] = await Promise.all([
     getFinancialStats(),
     getClassPerformance(),
@@ -14,11 +39,7 @@ export default async function ReportsPage() {
   ])
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Reports & Analytics</h1>
-        <p className="text-muted-foreground mt-1">View insights and performance metrics</p>
-      </div>
+    <>
 
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
@@ -181,6 +202,6 @@ export default async function ReportsPage() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+    </>
   )
 }

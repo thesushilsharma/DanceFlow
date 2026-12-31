@@ -1,37 +1,69 @@
 "use server"
 
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
 import { events, eventParticipants, students } from "@/drizzle/schema"
-import { revalidatePath } from "next/cache"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { eq, desc } from "drizzle-orm"
+
+async function fetchEventsCached() {
+  "use cache"
+  cacheTag(CACHE_TAGS.events)
+  cacheLife("minutes")
+
+  const allEvents = await db.select().from(events).orderBy(desc(events.eventDate))
+  const uniqueEventsMap = new Map()
+  for (const e of allEvents) {
+    if (uniqueEventsMap.has(e.id)) {
+      console.warn(`Duplicate event ID found: ${e.id}`)
+    } else {
+      uniqueEventsMap.set(e.id, e)
+    }
+  }
+
+  return Array.from(uniqueEventsMap.values()).map((event) => ({
+    id: event.id,
+    name: event.name,
+    type: event.eventType as "recital" | "competition" | "workshop" | "showcase" | "other",
+    description: event.description,
+    date: String(event.eventDate),
+    startTime: event.startTime,
+    endTime: event.endTime,
+    location: event.location,
+    cost: event.cost,
+    status: event.status,
+    capacity: null,
+  }))
+}
+
+async function fetchStudentsForEventCached() {
+  "use cache"
+  cacheTag(CACHE_TAGS.students)
+  cacheLife("minutes")
+
+  const allStudents = await db
+    .select({
+      id: students.id,
+      name: students.firstName,
+      lastName: students.lastName,
+    })
+    .from(students)
+    .where(eq(students.status, "active"))
+
+  return allStudents.map((s) => ({
+    id: s.id,
+    name: `${s.name} ${s.lastName}`,
+  }))
+}
+
+function invalidateEventTags() {
+  updateTag(CACHE_TAGS.events)
+  updateTag(CACHE_TAGS.dashboard)
+}
 
 export async function getEvents() {
   try {
-    const allEvents = await db.select().from(events).orderBy(desc(events.eventDate))
-
-    // Deduplicate events just in case
-    const uniqueEventsMap = new Map()
-    allEvents.forEach(e => {
-      if (uniqueEventsMap.has(e.id)) {
-        console.warn(`Duplicate event ID found: ${e.id}`)
-      } else {
-        uniqueEventsMap.set(e.id, e)
-      }
-    })
-
-    return Array.from(uniqueEventsMap.values()).map((event) => ({
-      id: event.id,
-      name: event.name,
-      type: event.eventType as "recital" | "competition" | "workshop" | "showcase" | "other",
-      description: event.description,
-      date: String(event.eventDate),
-      startTime: event.startTime,
-      endTime: event.endTime,
-      location: event.location,
-      cost: event.cost,
-      status: event.status,
-      capacity: null,
-    }))
+    return await fetchEventsCached()
   } catch (error) {
     console.error("Failed to fetch events:", error)
     return []
@@ -61,7 +93,7 @@ export async function createEvent(prevState: any, formData: FormData) {
       status: (formData.get("status") as string) || "scheduled",
     })
 
-    revalidatePath("/dashboard/events")
+    invalidateEventTags()
     return { success: true, message: "Event created successfully" }
   } catch (error) {
     console.error("Failed to create event:", error)
@@ -72,7 +104,7 @@ export async function createEvent(prevState: any, formData: FormData) {
 export async function deleteEvent(eventId: string) {
   try {
     await db.delete(events).where(eq(events.id, eventId))
-    revalidatePath("/dashboard/events")
+    invalidateEventTags()
     return { success: true, message: "Event deleted successfully" }
   } catch (error) {
     console.error("Failed to delete event:", error)
@@ -145,7 +177,7 @@ export async function updateEvent(eventId: string, formData: FormData) {
       })
       .where(eq(events.id, eventId))
 
-    revalidatePath("/dashboard/events")
+    invalidateEventTags()
     return { success: true, message: "Event updated successfully" }
   } catch (error) {
     console.error("Failed to update event:", error)
@@ -161,7 +193,7 @@ export async function addEventParticipant(eventId: string, studentId: string) {
       participationStatus: "registered",
     })
 
-    revalidatePath("/dashboard/events")
+    invalidateEventTags()
     return { success: true, message: "Participant added successfully" }
   } catch (error) {
     console.error("Failed to add participant:", error)
@@ -173,7 +205,7 @@ export async function removeEventParticipant(participantId: string) {
   try {
     await db.delete(eventParticipants).where(eq(eventParticipants.id, participantId))
 
-    revalidatePath("/dashboard/events")
+    invalidateEventTags()
     return { success: true, message: "Participant removed successfully" }
   } catch (error) {
     console.error("Failed to remove participant:", error)
@@ -183,19 +215,7 @@ export async function removeEventParticipant(participantId: string) {
 
 export async function getStudentsForEvent() {
   try {
-    const allStudents = await db
-      .select({
-        id: students.id,
-        name: students.firstName,
-        lastName: students.lastName,
-      })
-      .from(students)
-      .where(eq(students.status, "active"))
-
-    return allStudents.map((s) => ({
-      id: s.id,
-      name: `${s.name} ${s.lastName}`,
-    }))
+    return await fetchStudentsForEventCached()
   } catch (error) {
     console.error("Failed to fetch students:", error)
     return []

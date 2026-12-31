@@ -40,7 +40,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
-import { useRouter } from "next/navigation"
 import {
   getClassEnrollments,
   addEnrollment,
@@ -108,7 +107,6 @@ export function ManageEnrollmentsDialog({
   className: string
   capacity: number
 }) {
-  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [enrollments, setEnrollments] = useState<Enrollment[]>([])
   const [students, setStudents] = useState<Student[]>([])
@@ -160,12 +158,11 @@ export function ManageEnrollmentsDialog({
         toast.add({ type: "success", description: "Students enrolled successfully" })
         setSelectedStudents([])
         await loadData()
-        router.refresh()
       } else {
         toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
-  }, [selectedStudents, classId, loadData, router])
+  }, [selectedStudents, classId, loadData])
 
   const handleRemoveEnrollment = useCallback((enrollmentId: string, studentName: string) => {
     if (!confirm(`Are you sure you want to remove ${studentName} from this class?`)) return
@@ -174,12 +171,11 @@ export function ManageEnrollmentsDialog({
       if (result.success) {
         toast.add({ type: "success", description: "Student removed successfully" })
         await loadData()
-        router.refresh()
       } else {
         toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
-  }, [loadData, router])
+  }, [loadData])
 
   const handleStatusChange = useCallback((enrollmentId: string, newStatus: string, currentPaymentStatus: string) => {
     startTransition(async () => {
@@ -187,12 +183,11 @@ export function ManageEnrollmentsDialog({
       if (result.success) {
         toast.add({ type: "success", description: "Status updated successfully" })
         await loadData()
-        router.refresh()
       } else {
         toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
-  }, [loadData, router])
+  }, [loadData])
 
   const handlePaymentStatusChange = useCallback((enrollmentId: string, currentStatus: string, newPaymentStatus: string) => {
     startTransition(async () => {
@@ -200,12 +195,11 @@ export function ManageEnrollmentsDialog({
       if (result.success) {
         toast.add({ type: "success", description: "Payment status updated successfully" })
         await loadData()
-        router.refresh()
       } else {
         toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
-  }, [loadData, router])
+  }, [loadData])
 
   const filteredStudents = students.filter(
     (student) =>

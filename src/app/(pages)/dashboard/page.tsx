@@ -1,9 +1,53 @@
+import { Suspense, ViewTransition } from "react"
+import { io } from "next/cache"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Users, Calendar, DollarSign, TrendingUp } from "lucide-react"
 import { getDashboardStats, getRecentEnrollments, getUpcomingEvents } from "@/app/actions/dashboard"
 import { formatDistanceToNow } from "date-fns"
 
-export default async function DashboardPage() {
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    </div>
+  )
+}
+
+export default function DashboardPage() {
+  return (
+    <div className="p-6 space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground mt-1">Welcome back! Here's an overview of your studio.</p>
+      </div>
+
+      <Suspense
+        fallback={
+          <ViewTransition exit="vt-slide-down" default="none">
+            <DashboardSkeleton />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="vt-slide-up" default="none">
+          <DashboardContent />
+        </ViewTransition>
+      </Suspense>
+    </div>
+  )
+}
+
+async function DashboardContent() {
+  await io()
   const [stats, enrollments, events] = await Promise.all([
     getDashboardStats(),
     getRecentEnrollments(),
@@ -11,11 +55,7 @@ export default async function DashboardPage() {
   ])
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Welcome back! Here's an overview of your studio.</p>
-      </div>
+    <>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -114,6 +154,6 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </>
   )
 }

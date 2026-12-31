@@ -1,7 +1,6 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -49,7 +48,6 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
   const [offerType, setOfferType] = useState(offer.offerType)
   const [discountType, setDiscountType] = useState(offer.discountType)
   const [status, setStatus] = useState(offer.status)
-  const router = useRouter()
 
   // Bind updateOffer with the specific offerId
   const boundUpdate = updateOffer.bind(null, offer.id)
@@ -58,9 +56,8 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
   useEffect(() => {
     if (state?.success) {
       setOpen(false)
-      router.refresh()
     }
-  }, [state, router])
+  }, [state])
 
   // Reset fields when dialog opens
   useEffect(() => {

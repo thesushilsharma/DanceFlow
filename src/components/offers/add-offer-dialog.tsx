@@ -1,7 +1,6 @@
 "use client"
 
-import { useActionState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useActionState, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Plus, Loader2 } from "lucide-react"
 import {
@@ -24,7 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { createOffer } from "@/app/actions/offers"
-import { useState } from "react"
 
 const OFFER_TYPES = [
   { value: "festive", label: "🎉 Festive Offer" },
@@ -51,16 +49,14 @@ export function AddOfferDialog() {
   const [offerType, setOfferType] = useState("")
   const [discountType, setDiscountType] = useState("percentage")
   const [status, setStatus] = useState("active")
-  const router = useRouter()
 
   const [state, formAction, isPending] = useActionState(createOffer, null)
 
   useEffect(() => {
     if (state?.success) {
       setOpen(false)
-      router.refresh()
     }
-  }, [state, router])
+  }, [state])
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

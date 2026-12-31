@@ -50,7 +50,6 @@ import {
   GraduationCap,
   Zap,
 } from "lucide-react"
-import { useRouter } from "next/navigation"
 
 const OFFER_TYPE_META: Record<string, { label: string; icon: React.ElementType; color: string; bg: string }> = {
   festive:  { label: "Festive",  icon: Sparkles,     color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-950/40" },
@@ -88,7 +87,6 @@ function OfferCard({ offer }: OfferCardProps) {
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [isPending, startTransition] = useTransition()
-  const router = useRouter()
 
   const meta = OFFER_TYPE_META[offer.offerType] ?? OFFER_TYPE_META.other
   const TypeIcon = meta.icon
@@ -107,14 +105,12 @@ function OfferCard({ offer }: OfferCardProps) {
   const handleToggle = () => {
     startTransition(async () => {
       await toggleOfferStatus(offer.id, offer.status)
-      router.refresh()
     })
   }
 
   const handleDelete = () => {
     startTransition(async () => {
       await deleteOffer(offer.id)
-      router.refresh()
     })
   }
 

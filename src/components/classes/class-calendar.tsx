@@ -53,8 +53,11 @@ export function ClassCalendar({ classes }: ClassCalendarProps) {
             <h3 className="font-semibold mb-4">{day}</h3>
             <div className="space-y-3">
               {classSchedule[day]?.length > 0 ? (
-                classSchedule[day].map((classItem, i) => (
-                  <div key={i} className={`p-3 rounded-lg border ${typeColors[classItem.type] || "bg-muted"}`}>
+                classSchedule[day].map((classItem) => (
+                  <div
+                    key={`${day}-${classItem.name}-${classItem.time}-${classItem.room}`}
+                    className={`p-3 rounded-lg border ${typeColors[classItem.type] || "bg-muted"}`}
+                  >
                     <div className="font-medium text-sm">{classItem.name}</div>
                     <div className="text-xs text-muted-foreground mt-1">{classItem.time}</div>
                     <div className="text-xs text-muted-foreground">{classItem.room}</div>

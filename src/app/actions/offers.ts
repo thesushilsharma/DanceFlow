@@ -1,8 +1,9 @@
 "use server"
 
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
 import { offers } from "@/drizzle/schema"
-import { revalidatePath } from "next/cache"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { eq, desc } from "drizzle-orm"
 
 export type Offer = {
@@ -26,29 +27,37 @@ export type Offer = {
   updatedAt: Date
 }
 
+async function fetchOffersCached(): Promise<Offer[]> {
+  "use cache"
+  cacheTag(CACHE_TAGS.offers)
+  cacheLife("minutes")
+
+  const allOffers = await db.select().from(offers).orderBy(desc(offers.createdAt))
+  return allOffers.map((o) => ({
+    id: o.id,
+    title: o.title,
+    description: o.description,
+    offerType: o.offerType,
+    discountType: o.discountType,
+    discountValue: o.discountValue,
+    minPurchaseAmount: o.minPurchaseAmount,
+    maxDiscountAmount: o.maxDiscountAmount,
+    couponCode: o.couponCode,
+    usageLimit: o.usageLimit,
+    usageCount: o.usageCount,
+    startDate: String(o.startDate),
+    endDate: o.endDate ? String(o.endDate) : null,
+    applicableTo: o.applicableTo ?? null,
+    status: o.status,
+    notes: o.notes,
+    createdAt: o.createdAt,
+    updatedAt: o.updatedAt,
+  }))
+}
+
 export async function getOffers(): Promise<Offer[]> {
   try {
-    const allOffers = await db.select().from(offers).orderBy(desc(offers.createdAt))
-    return allOffers.map((o) => ({
-      id: o.id,
-      title: o.title,
-      description: o.description,
-      offerType: o.offerType,
-      discountType: o.discountType,
-      discountValue: o.discountValue,
-      minPurchaseAmount: o.minPurchaseAmount,
-      maxDiscountAmount: o.maxDiscountAmount,
-      couponCode: o.couponCode,
-      usageLimit: o.usageLimit,
-      usageCount: o.usageCount,
-      startDate: String(o.startDate),
-      endDate: o.endDate ? String(o.endDate) : null,
-      applicableTo: o.applicableTo ?? null,
-      status: o.status,
-      notes: o.notes,
-      createdAt: o.createdAt,
-      updatedAt: o.updatedAt,
-    }))
+    return await fetchOffersCached()
   } catch (error) {
     console.error("Failed to fetch offers:", error)
     return []
@@ -91,7 +100,7 @@ export async function createOffer(prevState: any, formData: FormData) {
       notes: notes || null,
     })
 
-    revalidatePath("/dashboard/offers")
+    updateTag(CACHE_TAGS.offers)
     return { success: true, message: "Offer created successfully" }
   } catch (error) {
     console.error("Failed to create offer:", error)
@@ -135,7 +144,7 @@ export async function updateOffer(offerId: string, prevState: any, formData: For
       })
       .where(eq(offers.id, offerId))
 
-    revalidatePath("/dashboard/offers")
+    updateTag(CACHE_TAGS.offers)
     return { success: true, message: "Offer updated successfully" }
   } catch (error) {
     console.error("Failed to update offer:", error)
@@ -146,7 +155,7 @@ export async function updateOffer(offerId: string, prevState: any, formData: For
 export async function deleteOffer(offerId: string) {
   try {
     await db.delete(offers).where(eq(offers.id, offerId))
-    revalidatePath("/dashboard/offers")
+    updateTag(CACHE_TAGS.offers)
     return { success: true, message: "Offer deleted successfully" }
   } catch (error) {
     console.error("Failed to delete offer:", error)
@@ -158,7 +167,7 @@ export async function toggleOfferStatus(offerId: string, currentStatus: string) 
   try {
     const newStatus = currentStatus === "active" ? "inactive" : "active"
     await db.update(offers).set({ status: newStatus, updatedAt: new Date() }).where(eq(offers.id, offerId))
-    revalidatePath("/dashboard/offers")
+    updateTag(CACHE_TAGS.offers)
     return { success: true, message: `Offer ${newStatus === "active" ? "activated" : "deactivated"}` }
   } catch (error) {
     console.error("Failed to toggle offer status:", error)

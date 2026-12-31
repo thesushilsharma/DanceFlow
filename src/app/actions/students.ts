@@ -1,34 +1,49 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { cacheLife, cacheTag, updateTag } from "next/cache"
 import { db } from "@/drizzle/db"
 import { students } from "@/drizzle/schema"
+import { CACHE_TAGS } from "@/lib/cache-tags"
 import { eq, ilike, or } from "drizzle-orm"
+
+async function fetchStudentsCached(searchQuery: string) {
+  "use cache"
+  cacheTag(CACHE_TAGS.students)
+  cacheLife("minutes")
+
+  const query = db.select().from(students)
+  const allStudents = searchQuery
+    ? await query.where(
+        or(
+          ilike(students.firstName, `%${searchQuery}%`),
+          ilike(students.lastName, `%${searchQuery}%`),
+          ilike(students.email, `%${searchQuery}%`),
+        ),
+      )
+    : await query
+
+  return allStudents.map((student) => ({
+    id: student.id,
+    firstName: student.firstName,
+    lastName: student.lastName,
+    dateOfBirth: String(student.dateOfBirth),
+    email: student.email,
+    phone: student.phone,
+    level: student.level,
+    status: student.status,
+    enrollmentDate: String(student.enrollmentDate),
+  }))
+}
+
+function invalidateStudentTags() {
+  updateTag(CACHE_TAGS.students)
+  updateTag(CACHE_TAGS.dashboard)
+  updateTag(CACHE_TAGS.classes)
+}
 
 export async function getStudents(searchQuery?: string) {
   try {
-    const query = db.select().from(students)
-    const allStudents = searchQuery
-      ? await query.where(
-          or(
-            ilike(students.firstName, `%${searchQuery}%`),
-            ilike(students.lastName, `%${searchQuery}%`),
-            ilike(students.email, `%${searchQuery}%`),
-          ),
-        )
-      : await query
-    
-    return allStudents.map((student) => ({
-      id: student.id,
-      firstName: student.firstName,
-      lastName: student.lastName,
-      dateOfBirth: String(student.dateOfBirth),
-      email: student.email,
-      phone: student.phone,
-      level: student.level,
-      status: student.status,
-      enrollmentDate: String(student.enrollmentDate),
-    }))
+    return await fetchStudentsCached(searchQuery?.trim() ?? "")
   } catch (error) {
     console.error("Error fetching students:", error)
     return []
@@ -64,7 +79,7 @@ export async function createStudent(formData: FormData) {
       enrollmentDate: new Date().toISOString().split("T")[0],
     })
 
-    revalidatePath("/dashboard/students")
+    invalidateStudentTags()
     return { success: true }
   } catch (error) {
     console.error("Error creating student:", error)
@@ -75,7 +90,7 @@ export async function createStudent(formData: FormData) {
 export async function deleteStudent(id: string) {
   try {
     await db.delete(students).where(eq(students.id, id))
-    revalidatePath("/dashboard/students")
+    invalidateStudentTags()
     return { success: true }
   } catch (error) {
     console.error("Error deleting student:", error)
@@ -98,7 +113,7 @@ export async function updateStudent(id: string, formData: FormData) {
       .set({ firstName, lastName, dateOfBirth, email, phone, level, status })
       .where(eq(students.id, id))
 
-    revalidatePath("/dashboard/students")
+    invalidateStudentTags()
     return { success: true }
   } catch (error) {
     console.error("Error updating student:", error)
