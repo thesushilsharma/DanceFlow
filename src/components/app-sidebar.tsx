@@ -12,6 +12,7 @@ import {
   Settings,
   Tag,
 } from "lucide-react"
+import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -27,7 +28,11 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar"
 
-const menuItems = [
+const menuItems: Array<{
+  title: string
+  icon: typeof LayoutDashboard
+  href: Route
+}> = [
   {
     title: "Dashboard",
     icon: LayoutDashboard,
@@ -120,7 +125,8 @@ export function AppSidebar() {
 
       <SidebarFooter className="border-t border-sidebar-border p-4">
         <Link
-          href="/dashboard/settings"
+          // TODO: create src/app/(pages)/dashboard/settings/page.tsx
+          href={"/dashboard/settings" as Route}
           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <Settings className="h-4 w-4" />

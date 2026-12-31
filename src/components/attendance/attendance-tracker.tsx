@@ -158,7 +158,7 @@ export function AttendanceTracker({ classes }: { classes: any[] }) {
             {date ? format(date, "PPP") : <span>Pick a date</span>}
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0">
-            <Calendar mode="single" selected={date} onSelect={(day) => day && setDate(day)} initialFocus />
+            <Calendar mode="single" selected={date} onSelect={(day) => day && setDate(day)} autoFocus />
           </PopoverContent>
         </Popover>
       </div>

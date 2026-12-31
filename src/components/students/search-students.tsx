@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
+import type { Route } from "next"
 import { useRouter } from "next/navigation"
 import { useTransition } from "react"
 
@@ -13,7 +14,7 @@ export function SearchStudents() {
     startTransition(() => {
       const params = new URLSearchParams()
       if (term) params.set("q", term)
-      router.push(`/dashboard/students?${params.toString()}`)
+      router.push(`/dashboard/students?${params.toString()}` as Route)
     })
   }
 

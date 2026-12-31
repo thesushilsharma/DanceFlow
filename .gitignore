@@ -46,3 +46,8 @@ next-env.d.ts
 /.agents
 /drizzle
 /.migration
+
+# playwright
+/playwright-report/
+/test-results/
+/blob-report/
