@@ -19,7 +19,7 @@ import {
   Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 } from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 import {
   getSessionEnrollments,
@@ -37,13 +37,13 @@ import {
 import { cn } from "@/lib/utils"
 import {
   type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
   type SortingState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table"
+import {
+  dataTableFeatures,
+  type DataTableFeatures,
+} from "@/components/ui/data-table-features"
 
 type Enrollment = {
   id: string
@@ -130,17 +130,20 @@ export function SessionEnrollmentsDialog({
   }, [open, loadData])
 
   const handleEnroll = useCallback(() => {
-    if (!selectedStudents.length) return toast.error("Select at least one student")
+    if (!selectedStudents.length) {
+      toast.add({ type: "error", description: "Select at least one student", priority: "high" })
+      return
+    }
     startTransition(async () => {
       const r = await addSessionEnrollment(session.id, classId, selectedStudents)
       if (r.success) {
-        toast.success("Students enrolled")
+        toast.add({ type: "success", description: "Students enrolled" })
         setSelectedStudents([])
         await loadData()
         onEnrolled?.()
         router.refresh()
       } else {
-        toast.error(r.error)
+        toast.add({ type: "error", description: r.error, priority: "high" })
       }
     })
   }, [selectedStudents, session.id, classId, loadData, onEnrolled, router])
@@ -150,12 +153,12 @@ export function SessionEnrollmentsDialog({
     startTransition(async () => {
       const r = await removeEnrollment(enrollmentId)
       if (r.success) {
-        toast.success("Removed")
+        toast.add({ type: "success", description: "Removed" })
         await loadData()
         onEnrolled?.()
         router.refresh()
       } else {
-        toast.error(r.error)
+        toast.add({ type: "error", description: r.error, priority: "high" })
       }
     })
   }, [loadData, onEnrolled, router])
@@ -163,12 +166,12 @@ export function SessionEnrollmentsDialog({
   const handleStatusChange = useCallback((id: string, status: string, paymentStatus: string) => {
     startTransition(async () => {
       const r = await updateEnrollmentStatus(id, status, paymentStatus)
-      if (r.success) { toast.success("Updated"); await loadData() }
-      else toast.error(r.error)
+      if (r.success) { toast.add({ type: "success", description: "Updated" }); await loadData() }
+      else toast.add({ type: "error", description: r.error, priority: "high" })
     })
   }, [loadData])
 
-  const columns = useMemo<ColumnDef<Enrollment>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Enrollment>[]>(
     () => [
       {
         id: "student",
@@ -205,7 +208,7 @@ export function SessionEnrollmentsDialog({
         header: "Status",
         cell: ({ row: r }) => (
           <Select value={r.original.status} disabled={isPending}
-            onValueChange={(v) => handleStatusChange(r.original.id, v, r.original.paymentStatus)}>
+            onValueChange={(v) => v && handleStatusChange(r.original.id, v, r.original.paymentStatus)}>
             <SelectTrigger className="h-8 w-[110px] border-0 bg-transparent p-0 shadow-none focus:ring-0">
               <Badge variant="secondary" className={statusColors[r.original.status]}>
                 {r.original.status}
@@ -224,7 +227,7 @@ export function SessionEnrollmentsDialog({
         header: "Payment",
         cell: ({ row: r }) => (
           <Select value={r.original.paymentStatus} disabled={isPending}
-            onValueChange={(v) => handleStatusChange(r.original.id, r.original.status, v)}>
+            onValueChange={(v) => v && handleStatusChange(r.original.id, r.original.status, v)}>
             <SelectTrigger className="h-8 w-[110px] border-0 bg-transparent p-0 shadow-none focus:ring-0">
               <Badge variant="secondary" className={paymentStatusColors[r.original.paymentStatus]}>
                 {r.original.paymentStatus}
@@ -256,15 +259,13 @@ export function SessionEnrollmentsDialog({
     [isPending, handleStatusChange, handleRemove]
   )
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: enrollments,
     columns,
     state: { sorting, globalFilter },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
   })
 
   const atCapacity = enrollments.length >= maxCap
@@ -299,15 +300,21 @@ export function SessionEnrollmentsDialog({
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-[260px] flex-1 space-y-1.5">
                 <Popover open={comboOpen} onOpenChange={setComboOpen}>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" role="combobox" aria-expanded={comboOpen}
-                      disabled={isPending || atCapacity}
-                      className="h-9 w-full justify-between font-normal">
-                      {selectedStudents.length > 0
-                        ? `${selectedStudents.length} student(s) selected`
-                        : "Select students…"}
-                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={comboOpen}
+                        disabled={isPending || atCapacity}
+                        className="h-9 w-full justify-between font-normal"
+                      />
+                    }
+                  >
+                    {selectedStudents.length > 0
+                      ? `${selectedStudents.length} student(s) selected`
+                      : "Select students…"}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </PopoverTrigger>
                   <PopoverContent className="w-full p-0" align="start">
                     <Command>
@@ -367,7 +374,7 @@ export function SessionEnrollmentsDialog({
                       <TableRow key={hg.id} className="hover:bg-transparent">
                         {hg.headers.map((h) => (
                           <TableHead key={h.id}>
-                            {h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext())}
+                            {h.isPlaceholder ? null : <table.FlexRender header={h} />}
                           </TableHead>
                         ))}
                       </TableRow>
@@ -379,7 +386,7 @@ export function SessionEnrollmentsDialog({
                         <TableRow key={row.id}>
                           {row.getVisibleCells().map((cell) => (
                             <TableCell key={cell.id}>
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                              <table.FlexRender cell={cell} />
                             </TableCell>
                           ))}
                         </TableRow>

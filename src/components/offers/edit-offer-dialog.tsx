@@ -39,7 +39,7 @@ interface EditOfferDialogProps {
   offer: Offer
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  children?: React.ReactNode
+  children?: React.ReactElement
 }
 
 export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: setControlledOpen, children }: EditOfferDialogProps) {
@@ -73,7 +73,7 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {children && <DialogTrigger asChild>{children}</DialogTrigger>}
+      {children && <DialogTrigger render={children} />}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Offer</DialogTitle>
@@ -99,7 +99,11 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
 
             <div className="space-y-1.5">
               <Label htmlFor="edit-offer-type">Offer Type *</Label>
-              <Select value={offerType} onValueChange={setOfferType}>
+              <Select
+                items={OFFER_TYPES}
+                value={offerType}
+                onValueChange={(value) => value !== null && setOfferType(value)}
+              >
                 <SelectTrigger id="edit-offer-type">
                   <SelectValue />
                 </SelectTrigger>
@@ -113,7 +117,15 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
 
             <div className="space-y-1.5">
               <Label htmlFor="edit-offer-status">Status</Label>
-              <Select value={status} onValueChange={setStatus}>
+              <Select
+                items={{
+                  active: "Active",
+                  scheduled: "Scheduled",
+                  inactive: "Inactive",
+                }}
+                value={status}
+                onValueChange={(value) => value !== null && setStatus(value)}
+              >
                 <SelectTrigger id="edit-offer-status">
                   <SelectValue />
                 </SelectTrigger>
@@ -127,7 +139,14 @@ export function EditOfferDialog({ offer, open: controlledOpen, onOpenChange: set
 
             <div className="space-y-1.5">
               <Label htmlFor="edit-discount-type">Discount Type *</Label>
-              <Select value={discountType} onValueChange={setDiscountType}>
+              <Select
+                items={{
+                  percentage: "Percentage (%)",
+                  fixed: "Fixed Amount (₹)",
+                }}
+                value={discountType}
+                onValueChange={(value) => value !== null && setDiscountType(value)}
+              >
                 <SelectTrigger id="edit-discount-type">
                   <SelectValue />
                 </SelectTrigger>

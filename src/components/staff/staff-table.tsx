@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -15,7 +16,8 @@ import { MoreHorizontal, Eye, Edit, Trash, ArrowUpDown } from "lucide-react";
 import { deleteStaff } from "@/app/actions/staff";
 import { formatDate } from "@/lib/date";
 import { DataTable } from "@/components/ui/data-table";
-import { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/ui/data-table-features";
+import type { ColumnDef } from "@tanstack/react-table";
 import { ViewStaffDialog } from "@/components/staff/view-staff-dialog";
 import { EditStaffDialog } from "@/components/staff/edit-staff-dialog";
 
@@ -56,7 +58,7 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
     });
   };
 
-  const columns = useMemo<ColumnDef<Staff>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Staff>[]>(
     () => [
       {
         accessorKey: "name",
@@ -137,30 +139,30 @@ export function StaffTable({ initialStaff }: { initialStaff: Staff[] }) {
           const staff = row.original;
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" disabled={isPending}>
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" disabled={isPending} />}>
+                <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setViewStaff(staff)}>
-                  <Eye className="h-4 w-4 mr-2" />
-                  View Details
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setEditStaff(staff)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-destructive"
-                  onClick={() => handleDelete(staff.id)}
-                >
-                  <Trash className="h-4 w-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setViewStaff(staff)}>
+                    <Eye className="h-4 w-4 mr-2" />
+                    View Details
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setEditStaff(staff)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => handleDelete(staff.id)}
+                  >
+                    <Trash className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
           )

@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import {
   Music2, Calendar, Users, Plus, Trash2, Edit, RefreshCw,
   ChevronDown, ChevronUp, Loader2, Check,
@@ -81,10 +81,10 @@ function SessionForm({
 
   useEffect(() => {
     if (state?.success) {
-      toast.success(isEdit ? "Session updated" : "Session created")
+      toast.add({ type: "success", description: isEdit ? "Session updated" : "Session created" })
       onSuccess()
     } else if (state?.error) {
-      toast.error(state.error)
+      toast.add({ type: "error", description: state.error, priority: "high" })
     }
   }, [state, isEdit, onSuccess])
 
@@ -227,13 +227,15 @@ export function SessionsDialog({
 
   const handleDelete = useCallback((session: ClassSession) => {
     if (session.enrollmentCount > 0) {
-      toast.error(`Cannot delete — ${session.enrollmentCount} student(s) enrolled`)
+      toast.add({ type: "error", description: `Cannot delete — ${session.enrollmentCount} student(s) enrolled`, priority: "high" })
       return
     }
     if (!confirm(`Delete session "${session.name}"?`)) return
     startTransition(async () => {
       const r = await deleteSession(session.id)
-      r.success ? toast.success("Session deleted") : toast.error(r.error)
+      r.success
+        ? toast.add({ type: "success", description: "Session deleted" })
+        : toast.add({ type: "error", description: r.error, priority: "high" })
       load()
     })
   }, [load])
@@ -244,15 +246,17 @@ export function SessionsDialog({
       (s) => s.id !== session.id && (s.status === "upcoming" || s.status === "active")
     )
     if (!others.length) {
-      toast.info("Create a new upcoming session first, then renew into it")
+      toast.add({ type: "info", description: "Create a new upcoming session first, then renew into it" })
       return
     }
     const sorted = [...others].sort((a, b) => a.startDate.localeCompare(b.startDate))
     const target = sorted.find((s) => s.startDate > pivot)
     if (!target) {
-      toast.info(
-        "No upcoming or active session starts after this batch. Add one with a later start date (or set this batch’s end date)."
-      )
+      toast.add({
+        type: "info",
+        description:
+          "No upcoming or active session starts after this batch. Add one with a later start date (or set this batch’s end date).",
+      })
       return
     }
     if (
@@ -264,10 +268,10 @@ export function SessionsDialog({
     startTransition(async () => {
       const r = await renewSessionEnrollments(session.id, target.id, classId)
       if (r.success) {
-        toast.success(`${(r as { count: number }).count} student(s) renewed into "${target.name}"`)
+        toast.add({ type: "success", description: `${(r as { count: number }).count} student(s) renewed into "${target.name}"` })
         load()
       } else {
-        toast.error(r.error)
+        toast.add({ type: "error", description: r.error, priority: "high" })
       }
     })
   }, [sessions, classId, load])

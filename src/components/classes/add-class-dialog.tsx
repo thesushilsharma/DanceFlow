@@ -25,7 +25,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { createClass } from "@/app/actions/classes"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 
 type FormState = {
@@ -80,7 +80,7 @@ export function AddClassDialog({
   // Handle success/error states
   useEffect(() => {
     if (state?.success && open) {
-      toast.success("Class created successfully")
+      toast.add({ type: "success", description: "Class created successfully" })
       setOpen(false)
       router.refresh()
       // Reset optimistic state
@@ -88,7 +88,7 @@ export function AddClassDialog({
         setOptimisticState({ isSubmitting: false })
       })
     } else if (state?.error && open) {
-      toast.error(state.error)
+      toast.add({ type: "error", description: state.error, priority: "high" })
       // Reset optimistic state on error
       startTransition(() => {
         setOptimisticState({ isSubmitting: false })
@@ -102,11 +102,11 @@ export function AddClassDialog({
     // Client-side validation for Select fields (they don't work with native HTML5 validation)
     // Return early if validation fails - this prevents the server action from being called
     if (!type) {
-      toast.error("Please select a class type")
+      toast.add({ type: "error", description: "Please select a class type", priority: "high" })
       return
     }
     if (!dayOfWeek) {
-      toast.error("Please select a day of week")
+      toast.add({ type: "error", description: "Please select a day of week", priority: "high" })
       return
     }
 
@@ -122,11 +122,9 @@ export function AddClassDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Class
-        </Button>
+      <DialogTrigger render={<Button />}>
+        <Plus className="h-4 w-4 mr-2" />
+        Add Class
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -162,7 +160,20 @@ export function AddClassDialog({
                 <div className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="type">Class Type</FieldLabel>
-                    <Select value={type} onValueChange={setType} required disabled={isPending || optimisticState.isSubmitting}>
+                    <Select
+                      items={{
+                        ballet: "Ballet",
+                        "hip-hop": "Hip Hop",
+                        jazz: "Jazz",
+                        contemporary: "Contemporary",
+                        tap: "Tap",
+                        lyrical: "Lyrical",
+                      }}
+                      value={type}
+                      onValueChange={(value) => value !== null && setType(value)}
+                      required
+                      disabled={isPending || optimisticState.isSubmitting}
+                    >
                       <SelectTrigger id="type" aria-invalid={!type && state?.error ? true : undefined}>
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
@@ -179,7 +190,16 @@ export function AddClassDialog({
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="level">Level</FieldLabel>
-                    <Select value={level} onValueChange={setLevel} disabled={isPending || optimisticState.isSubmitting}>
+                    <Select
+                      items={{
+                        beginner: "Beginner",
+                        intermediate: "Intermediate",
+                        advanced: "Advanced",
+                      }}
+                      value={level}
+                      onValueChange={(value) => setLevel(value ?? "")}
+                      disabled={isPending || optimisticState.isSubmitting}
+                    >
                       <SelectTrigger id="level">
                         <SelectValue placeholder="Select level" />
                       </SelectTrigger>
@@ -214,7 +234,21 @@ export function AddClassDialog({
                 <div className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="dayOfWeek">Day of Week</FieldLabel>
-                    <Select value={dayOfWeek} onValueChange={setDayOfWeek} required disabled={isPending || optimisticState.isSubmitting}>
+                    <Select
+                      items={{
+                        monday: "Monday",
+                        tuesday: "Tuesday",
+                        wednesday: "Wednesday",
+                        thursday: "Thursday",
+                        friday: "Friday",
+                        saturday: "Saturday",
+                        sunday: "Sunday",
+                      }}
+                      value={dayOfWeek}
+                      onValueChange={(value) => value !== null && setDayOfWeek(value)}
+                      required
+                      disabled={isPending || optimisticState.isSubmitting}
+                    >
                       <SelectTrigger id="dayOfWeek" aria-invalid={!dayOfWeek && state?.error ? true : undefined}>
                         <SelectValue placeholder="Select day" />
                       </SelectTrigger>
@@ -276,7 +310,15 @@ export function AddClassDialog({
                 <div className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="instructorId">Instructor</FieldLabel>
-                    <Select value={instructorId} onValueChange={setInstructorId} disabled={isPending || optimisticState.isSubmitting}>
+                    <Select
+                      items={staff.map((member) => ({
+                        value: member.id,
+                        label: `${member.firstName} ${member.lastName}`,
+                      }))}
+                      value={instructorId}
+                      onValueChange={(value) => setInstructorId(value ?? "")}
+                      disabled={isPending || optimisticState.isSubmitting}
+                    >
                       <SelectTrigger id="instructorId">
                         <SelectValue placeholder="Select instructor" />
                       </SelectTrigger>
@@ -320,7 +362,16 @@ export function AddClassDialog({
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="status">Status</FieldLabel>
-                    <Select value={status} onValueChange={setStatus} disabled={isPending || optimisticState.isSubmitting}>
+                    <Select
+                      items={{
+                        active: "Active",
+                        inactive: "Inactive",
+                        full: "Full",
+                      }}
+                      value={status}
+                      onValueChange={(value) => value !== null && setStatus(value)}
+                      disabled={isPending || optimisticState.isSubmitting}
+                    >
                       <SelectTrigger id="status">
                         <SelectValue />
                       </SelectTrigger>

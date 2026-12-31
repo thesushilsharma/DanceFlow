@@ -3,7 +3,7 @@
 import { uploadDocument } from "@/app/actions/documents"
 import { getStudents } from "@/app/actions/students"
 import { useActionState, useEffect, useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -37,19 +37,17 @@ export function UploadDocumentDialog() {
   useEffect(() => {
     if (state?.success) {
       setOpen(false)
-      toast.success("Document uploaded successfully")
+      toast.add({ type: "success", description: "Document uploaded successfully" })
     } else if (state?.error) {
-      toast.error(state.error)
+      toast.add({ type: "error", description: state.error, priority: "high" })
     }
   }, [state])
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Upload Document
-        </Button>
+      <DialogTrigger render={<Button />}>
+        <Plus className="h-4 w-4 mr-2" />
+        Upload Document
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
@@ -82,7 +80,16 @@ export function UploadDocumentDialog() {
 
             <div className="space-y-2">
               <Label htmlFor="relatedTo">Related To</Label>
-              <Select name="studentId">
+              <Select
+                name="studentId"
+                items={[
+                  { value: "general", label: "General" },
+                  ...students.map((student) => ({
+                    value: student.id,
+                    label: `Student: ${student.firstName} ${student.lastName}`,
+                  })),
+                ]}
+              >
                 <SelectTrigger id="relatedTo">
                   <SelectValue placeholder="Select related entity" />
                 </SelectTrigger>

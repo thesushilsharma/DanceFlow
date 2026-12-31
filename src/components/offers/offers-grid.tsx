@@ -15,6 +15,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -135,32 +136,32 @@ function OfferCard({ offer }: OfferCardProps) {
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-semibold text-base leading-snug line-clamp-2">{offer.title}</h3>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 -mr-1">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 -mr-1" />}>
+                <MoreVertical className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => setEditDialogOpen(true)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={handleToggle} disabled={isPending}>
-                  {offer.status === "active" ? (
-                    <><ToggleLeft className="h-4 w-4 mr-2" />Deactivate</>
-                  ) : (
-                    <><ToggleRight className="h-4 w-4 mr-2" />Activate</>
-                  )}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-red-600 dark:text-red-400 focus:text-red-600"
-                  onSelect={() => setDeleteDialogOpen(true)}
-                  disabled={isPending}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleToggle} disabled={isPending}>
+                    {offer.status === "active" ? (
+                      <><ToggleLeft className="h-4 w-4 mr-2" />Deactivate</>
+                    ) : (
+                      <><ToggleRight className="h-4 w-4 mr-2" />Activate</>
+                    )}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-red-600 dark:text-red-400 focus:text-red-600"
+                    onClick={() => setDeleteDialogOpen(true)}
+                    disabled={isPending}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -294,7 +295,17 @@ export function OffersGrid({ initialOffers }: OffersGridProps) {
             className="pl-8"
           />
         </div>
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
+        <Select
+          items={[
+            { value: "all", label: "All Types" },
+            ...Object.entries(OFFER_TYPE_META).map(([v, m]) => ({
+              value: v,
+              label: m.label,
+            })),
+          ]}
+          value={typeFilter}
+          onValueChange={(value) => value !== null && setTypeFilter(value)}
+        >
           <SelectTrigger id="offers-type-filter" className="w-44">
             <SelectValue placeholder="All types" />
           </SelectTrigger>
@@ -305,7 +316,17 @@ export function OffersGrid({ initialOffers }: OffersGridProps) {
             ))}
           </SelectContent>
         </Select>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
+        <Select
+          items={{
+            all: "All Statuses",
+            active: "Active",
+            scheduled: "Scheduled",
+            inactive: "Inactive",
+            expired: "Expired",
+          }}
+          value={statusFilter}
+          onValueChange={(value) => value !== null && setStatusFilter(value)}
+        >
           <SelectTrigger id="offers-status-filter" className="w-36">
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>

@@ -24,7 +24,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { updateClass } from "@/app/actions/classes"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 
 type FormState = {
@@ -105,14 +105,14 @@ export function EditClassDialog({
   // Handle success/error states
   useEffect(() => {
     if (state?.success && open) {
-      toast.success("Class updated successfully")
+      toast.add({ type: "success", description: "Class updated successfully" })
       onOpenChange(false)
       router.refresh()
       startTransition(() => {
         setOptimisticState({ isSubmitting: false })
       })
     } else if (state?.error && open) {
-      toast.error(state.error)
+      toast.add({ type: "error", description: state.error, priority: "high" })
       startTransition(() => {
         setOptimisticState({ isSubmitting: false })
       })
@@ -122,11 +122,11 @@ export function EditClassDialog({
   const handleFormAction = async (formData: FormData) => {
     // Client-side validation
     if (!type) {
-      toast.error("Please select a class type")
+      toast.add({ type: "error", description: "Please select a class type", priority: "high" })
       return
     }
     if (!dayOfWeek) {
-      toast.error("Please select a day of week")
+      toast.add({ type: "error", description: "Please select a day of week", priority: "high" })
       return
     }
 
@@ -175,8 +175,16 @@ export function EditClassDialog({
                   <Field>
                     <FieldLabel htmlFor="type">Class Type</FieldLabel>
                     <Select
+                      items={{
+                        ballet: "Ballet",
+                        "hip-hop": "Hip Hop",
+                        jazz: "Jazz",
+                        contemporary: "Contemporary",
+                        tap: "Tap",
+                        lyrical: "Lyrical",
+                      }}
                       value={type}
-                      onValueChange={setType}
+                      onValueChange={(value) => value !== null && setType(value)}
                       required
                       disabled={isPending || optimisticState.isSubmitting}
                     >
@@ -196,8 +204,13 @@ export function EditClassDialog({
                   <Field>
                     <FieldLabel htmlFor="level">Level</FieldLabel>
                     <Select
+                      items={{
+                        beginner: "Beginner",
+                        intermediate: "Intermediate",
+                        advanced: "Advanced",
+                      }}
                       value={level}
-                      onValueChange={setLevel}
+                      onValueChange={(value) => setLevel(value ?? "")}
                       disabled={isPending || optimisticState.isSubmitting}
                     >
                       <SelectTrigger id="level">
@@ -234,8 +247,17 @@ export function EditClassDialog({
                   <Field>
                     <FieldLabel htmlFor="dayOfWeek">Day of Week</FieldLabel>
                     <Select
+                      items={{
+                        monday: "Monday",
+                        tuesday: "Tuesday",
+                        wednesday: "Wednesday",
+                        thursday: "Thursday",
+                        friday: "Friday",
+                        saturday: "Saturday",
+                        sunday: "Sunday",
+                      }}
                       value={dayOfWeek}
-                      onValueChange={setDayOfWeek}
+                      onValueChange={(value) => value !== null && setDayOfWeek(value)}
                       required
                       disabled={isPending || optimisticState.isSubmitting}
                     >
@@ -305,8 +327,12 @@ export function EditClassDialog({
                   <Field>
                     <FieldLabel htmlFor="instructorId">Instructor</FieldLabel>
                     <Select
+                      items={staff.map((member) => ({
+                        value: member.id,
+                        label: `${member.firstName} ${member.lastName}`,
+                      }))}
                       value={instructorId}
-                      onValueChange={setInstructorId}
+                      onValueChange={(value) => setInstructorId(value ?? "")}
                       disabled={isPending || optimisticState.isSubmitting}
                     >
                       <SelectTrigger id="instructorId">
@@ -352,8 +378,13 @@ export function EditClassDialog({
                   <Field>
                     <FieldLabel htmlFor="status">Status</FieldLabel>
                     <Select
+                      items={{
+                        active: "Active",
+                        inactive: "Inactive",
+                        full: "Full",
+                      }}
                       value={status}
-                      onValueChange={setStatus}
+                      onValueChange={(value) => value !== null && setStatus(value)}
                       disabled={isPending || optimisticState.isSubmitting}
                     >
                       <SelectTrigger id="status">

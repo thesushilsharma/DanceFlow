@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { updateStaff } from "@/app/actions/staff"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
 type Staff = {
   id: string
@@ -54,10 +54,10 @@ export function EditStaffDialog({ staff, open, onOpenChange }: EditStaffDialogPr
     startTransition(async () => {
       const result = await updateStaff(staff.id, formData)
       if (result.success) {
-        toast.success("Staff member updated successfully")
+        toast.add({ type: "success", description: "Staff member updated successfully" })
         onOpenChange(false)
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }

@@ -64,11 +64,9 @@ export function AddOfferDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          New Offer
-        </Button>
+      <DialogTrigger render={<Button />}>
+        <Plus className="h-4 w-4 mr-2" />
+        New Offer
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -98,7 +96,12 @@ export function AddOfferDialog() {
 
             <div className="space-y-1.5">
               <Label htmlFor="add-offer-type">Offer Type *</Label>
-              <Select value={offerType} onValueChange={setOfferType} required>
+              <Select
+                items={OFFER_TYPES}
+                value={offerType}
+                onValueChange={(value) => value !== null && setOfferType(value)}
+                required
+              >
                 <SelectTrigger id="add-offer-type">
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
@@ -114,7 +117,15 @@ export function AddOfferDialog() {
 
             <div className="space-y-1.5">
               <Label htmlFor="add-offer-status">Status</Label>
-              <Select value={status} onValueChange={setStatus}>
+              <Select
+                items={{
+                  active: "Active",
+                  scheduled: "Scheduled",
+                  inactive: "Inactive",
+                }}
+                value={status}
+                onValueChange={(value) => value !== null && setStatus(value)}
+              >
                 <SelectTrigger id="add-offer-status">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
@@ -128,7 +139,14 @@ export function AddOfferDialog() {
 
             <div className="space-y-1.5">
               <Label htmlFor="add-discount-type">Discount Type *</Label>
-              <Select value={discountType} onValueChange={setDiscountType}>
+              <Select
+                items={{
+                  percentage: "Percentage (%)",
+                  fixed: "Fixed Amount (₹)",
+                }}
+                value={discountType}
+                onValueChange={(value) => value !== null && setDiscountType(value)}
+              >
                 <SelectTrigger id="add-discount-type">
                   <SelectValue />
                 </SelectTrigger>

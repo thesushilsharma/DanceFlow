@@ -186,11 +186,9 @@ export function ReceiptDialog({
             <Printer className="mr-2 h-4 w-4" />
             Print / PDF
           </Button>
-          <Button type="button" asChild>
-            <a href={receiptEmailHref(group)}>
-              <Mail className="mr-2 h-4 w-4" />
-              Email
-            </a>
+          <Button render={<a href={receiptEmailHref(group)} />} nativeButton={false}>
+            <Mail className="mr-2 h-4 w-4" />
+            Email
           </Button>
         </DialogFooter>
       </DialogContent>

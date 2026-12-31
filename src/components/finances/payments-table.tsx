@@ -3,16 +3,18 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { completePaymentGroup, voidPaymentGroup } from "@/app/actions/finances";
 import { EditPaymentDialog } from "@/components/finances/edit-payment-dialog";
 import { ReceiptDialog } from "@/components/finances/receipt-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import type { DataTableFeatures } from "@/components/ui/data-table-features";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -42,55 +44,77 @@ function PaymentGroupActions({ group }: { group: PaymentGroup }) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled={isPending}
-            aria-label="Payment actions"
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={isPending}
+              aria-label="Payment actions"
+            />
+          }
+        >
+          <MoreHorizontal className="h-4 w-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setReceiptOpen(true)}>
-            Receipt / email
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setEditOpen(true)}>
-            Edit
-          </DropdownMenuItem>
-          {isPendingPayment && (
-            <DropdownMenuItem
-              onClick={() =>
-                startTransition(async () => {
-                  const result = await completePaymentGroup(group.groupKey);
-                  if (result?.success)
-                    toast.success("Payment marked as collected");
-                  else
-                    toast.error(result?.error ?? "Failed to collect payment");
-                })
-              }
-            >
-              Mark collected
+          <DropdownMenuGroup>
+            <DropdownMenuItem onClick={() => setReceiptOpen(true)}>
+              Receipt / email
             </DropdownMenuItem>
-          )}
-          {canVoid && (
-            <>
-              <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setEditOpen(true)}>
+              Edit
+            </DropdownMenuItem>
+            {isPendingPayment && (
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
                 onClick={() =>
                   startTransition(async () => {
-                    const result = await voidPaymentGroup(group.groupKey);
-                    if (result?.success) toast.success("Payment voided");
-                    else toast.error(result?.error ?? "Failed to void payment");
+                    const result = await completePaymentGroup(group.groupKey);
+                    if (result?.success)
+                      toast.add({
+                        type: "success",
+                        description: "Payment marked as collected",
+                      });
+                    else
+                      toast.add({
+                        type: "error",
+                        description:
+                          result?.error ?? "Failed to collect payment",
+                        priority: "high",
+                      });
                   })
                 }
               >
-                Void / refund
+                Mark collected
               </DropdownMenuItem>
-            </>
-          )}
+            )}
+            {canVoid && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onClick={() =>
+                    startTransition(async () => {
+                      const result = await voidPaymentGroup(group.groupKey);
+                      if (result?.success)
+                        toast.add({
+                          type: "success",
+                          description: "Payment voided",
+                        });
+                      else
+                        toast.add({
+                          type: "error",
+                          description:
+                            result?.error ?? "Failed to void payment",
+                          priority: "high",
+                        });
+                    })
+                  }
+                >
+                  Void / refund
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
       <EditPaymentDialog
@@ -112,7 +136,7 @@ export function PaymentsTable({
 }: {
   initialGroups: PaymentGroup[];
 }) {
-  const columns = useMemo<ColumnDef<PaymentGroup>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, PaymentGroup>[]>(
     () => [
       {
         id: "student",

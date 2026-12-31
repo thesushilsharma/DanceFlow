@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { createStudent } from "@/app/actions/students"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
 import { Plus } from "lucide-react"
 
@@ -33,22 +33,20 @@ export function AddStudentDialog() {
     startTransition(async () => {
       const result = await createStudent(formData)
       if (result.success) {
-        toast.success("Student added successfully")
+        toast.add({ type: "success", description: "Student added successfully" })
         
         setOpen(false)
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Student
-        </Button>
+      <DialogTrigger render={<Button />}>
+        <Plus className="h-4 w-4 mr-2" />
+        Add Student
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>

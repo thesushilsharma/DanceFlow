@@ -8,6 +8,7 @@ import { Calendar, MapPin, DollarSign, Users, MoreHorizontal } from "lucide-reac
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -143,21 +144,21 @@ export function EventsGrid({ initialEvents }: { initialEvents: Event[] }) {
                   </div>
                 </div>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" disabled={isPending}>
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
+                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="h-8 w-8" disabled={isPending} />}>
+                    <MoreHorizontal className="h-4 w-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleViewDetails(event.id)}>View Details</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleManageParticipants(event.id)}>
-                      Manage Participants
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleEditEvent(event.id)}>Edit Event</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(event.id)}>
-                      Cancel Event
-                    </DropdownMenuItem>
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem onClick={() => handleViewDetails(event.id)}>View Details</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleManageParticipants(event.id)}>
+                        Manage Participants
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleEditEvent(event.id)}>Edit Event</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(event.id)}>
+                        Cancel Event
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>

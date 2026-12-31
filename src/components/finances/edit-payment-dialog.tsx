@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { updatePaymentGroup } from "@/app/actions/finances";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,10 +39,10 @@ export function EditPaymentDialog({
 
   useEffect(() => {
     if (state?.success && open) {
-      toast.success("Payment updated");
+      toast.add({ type: "success", description: "Payment updated" });
       onOpenChange(false);
     } else if (state?.error && open) {
-      toast.error(state.error);
+      toast.add({ type: "error", description: state.error, priority: "high" });
     }
   }, [state, open, onOpenChange]);
 

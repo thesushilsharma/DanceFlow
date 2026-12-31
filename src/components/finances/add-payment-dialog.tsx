@@ -3,7 +3,7 @@
 import { Check, Plus, Search, Trash2 } from "lucide-react";
 import type React from "react";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { getClasses } from "@/app/actions/classes";
 import { createPayment } from "@/app/actions/finances";
 import { getOffers, type Offer } from "@/app/actions/offers";
@@ -83,7 +83,7 @@ function calculateOfferDiscount(offer: Offer | undefined, amount: number) {
   return Math.min(amount, Math.max(0, cappedDiscount));
 }
 
-export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
+export function AddPaymentDialog({ children }: { children: React.ReactElement }) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [paymentDate, setPaymentDate] = useState("");
@@ -246,16 +246,24 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
     if (state?.success && open) {
       const enrolledCount = state.enrolledCount ?? classLinesForSubmit.length;
       if (enrolledCount > 1)
-        toast.success(
-          `Payment recorded and student enrolled in ${enrolledCount} classes`,
-        );
+        toast.add({
+          type: "success",
+          description: `Payment recorded and student enrolled in ${enrolledCount} classes`,
+        });
       else if (enrolledCount === 1)
-        toast.success("Payment recorded and student enrolled in class");
-      else toast.success("Payment added successfully");
+        toast.add({
+          type: "success",
+          description: "Payment recorded and student enrolled in class",
+        });
+      else
+        toast.add({
+          type: "success",
+          description: "Payment added successfully",
+        });
       setOpen(false);
       setSelectedStudent(null);
     } else if (state?.error && open) {
-      toast.error(state.error);
+      toast.add({ type: "error", description: state.error, priority: "high" });
     }
   }, [state, open, classLinesForSubmit.length]);
 
@@ -330,7 +338,7 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Payment</DialogTitle>
@@ -344,24 +352,26 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
             <div className="space-y-2">
               <Label htmlFor="student">Student *</Label>
               <Popover open={isSearchOpen} onOpenChange={setIsSearchOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    role="combobox"
-                    className={cn(
-                      "w-full justify-between",
-                      !selectedStudent && "text-muted-foreground",
-                    )}
-                  >
-                    {selectedStudent
-                      ? `${selectedStudent.firstName} ${selectedStudent.lastName}`
-                      : "Search and select student..."}
-                    <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                  </Button>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      role="combobox"
+                      className={cn(
+                        "w-full justify-between",
+                        !selectedStudent && "text-muted-foreground",
+                      )}
+                    />
+                  }
+                >
+                  {selectedStudent
+                    ? `${selectedStudent.firstName} ${selectedStudent.lastName}`
+                    : "Search and select student..."}
+                  <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </PopoverTrigger>
                 <PopoverContent
-                  className="w-[var(--radix-popover-trigger-width)] p-0"
+                  className="w-(--anchor-width) p-0"
                   align="start"
                 >
                   <div className="flex items-center border-b px-3">
@@ -468,13 +478,23 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
                           </Label>
                         )}
                         <Select
+                          items={[
+                            ...(!multiClassMode
+                              ? [{ value: "none", label: "None" }]
+                              : []),
+                            ...availableClasses.map((cls) => ({
+                              value: cls.id,
+                              label: `${cls.name} (${cls.dayOfWeek})`,
+                            })),
+                          ]}
                           value={line.classId || "none"}
-                          onValueChange={(value) =>
+                          onValueChange={(value) => {
+                            if (value === null) return;
                             handleClassChange(
                               line.key,
                               value === "none" ? "" : value,
-                            )
-                          }
+                            );
+                          }}
                           disabled={isPending}
                         >
                           <SelectTrigger>
@@ -506,10 +526,18 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
                           </Label>
                         )}
                         <Select
+                          items={[
+                            { value: "none", label: "No session" },
+                            ...sessions.map((session) => ({
+                              value: session.id,
+                              label: session.name,
+                            })),
+                          ]}
                           value={line.sessionId || "none"}
-                          onValueChange={(value) =>
-                            handleSessionChange(line.key, line.classId, value)
-                          }
+                          onValueChange={(value) => {
+                            if (value === null) return;
+                            handleSessionChange(line.key, line.classId, value);
+                          }}
                           disabled={
                             isPending || !line.classId || sessions.length === 0
                           }
@@ -535,10 +563,18 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
                           </Label>
                         )}
                         <Select
+                          items={[
+                            { value: "none", label: "No offer" },
+                            ...availableOffers.map((offer) => ({
+                              value: offer.id,
+                              label: `${offer.title} (${offer.discountType === "percentage" ? `${offer.discountValue}%` : `$${offer.discountValue}`})`,
+                            })),
+                          ]}
                           value={line.offerId}
-                          onValueChange={(value) =>
-                            updateLineItem(line.key, { offerId: value })
-                          }
+                          onValueChange={(value) => {
+                            if (value === null) return;
+                            updateLineItem(line.key, { offerId: value });
+                          }}
                           disabled={isPending || !line.classId}
                         >
                           <SelectTrigger>
@@ -671,8 +707,15 @@ export function AddPaymentDialog({ children }: { children: React.ReactNode }) {
                 <Label htmlFor="status">Status</Label>
                 <Select
                   name="status"
+                  items={{
+                    completed: "Completed",
+                    pending: "Pending",
+                    refunded: "Refunded",
+                  }}
                   value={paymentStatus}
-                  onValueChange={setPaymentStatus}
+                  onValueChange={(value) =>
+                    value !== null && setPaymentStatus(value)
+                  }
                 >
                   <SelectTrigger id="status" disabled={isPending}>
                     <SelectValue />

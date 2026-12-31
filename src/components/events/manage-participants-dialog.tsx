@@ -14,7 +14,7 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { addEventParticipant, removeEventParticipant } from "@/app/actions/events"
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 interface ManageParticipantsDialogProps {
   event: {
@@ -101,14 +101,14 @@ export function ManageParticipantsDialog({ event, allStudents, open, onOpenChang
       const allSuccess = results.every(r => r?.success)
 
       if (allSuccess) {
-        toast.success(`Successfully added ${selectedStudents.length} participant(s)`)
+        toast.add({ type: "success", description: `Successfully added ${selectedStudents.length} participant(s)` })
         setSelectedStudents([])
         // Delay the update to avoid immediate re-render - sync in background
         setTimeout(() => {
           onEventUpdated().catch(console.error)
         }, 300)
       } else {
-        toast.error("Failed to add some participants")
+        toast.add({ type: "error", description: "Failed to add some participants", priority: "high" })
         // Force refresh to sync state in case of partial failure
         setTimeout(() => {
           onEventUpdated().catch(console.error)
@@ -124,13 +124,13 @@ export function ManageParticipantsDialog({ event, allStudents, open, onOpenChang
 
       const result = await removeEventParticipant(participantId)
       if (result.success) {
-        toast.success(result.message)
+        toast.add({ type: "success", description: result.message })
         // Delay the update to avoid immediate re-render - sync in background
         setTimeout(() => {
           onEventUpdated().catch(console.error)
         }, 300)
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }

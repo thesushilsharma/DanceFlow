@@ -17,9 +17,9 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { createExpense } from "@/app/actions/finances"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
-export function AddExpenseDialog({ children }: { children: React.ReactNode }) {
+export function AddExpenseDialog({ children }: { children: React.ReactElement }) {
   const [mounted, setMounted] = useState(false)
   const [open, setOpen] = useState(false)
   const [expenseDate, setExpenseDate] = useState("")
@@ -39,10 +39,10 @@ export function AddExpenseDialog({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (state?.success && open) {
-      toast.success("Expense added successfully")
+      toast.add({ type: "success", description: "Expense added successfully" })
       setOpen(false)
     } else if (state?.error && open) {
-      toast.error(state.error)
+      toast.add({ type: "error", description: state.error, priority: "high" })
     }
   }, [state, open])
 
@@ -52,7 +52,7 @@ export function AddExpenseDialog({ children }: { children: React.ReactNode }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Add Expense</DialogTitle>

@@ -4,7 +4,8 @@ import { useOptimistic, useMemo } from "react"
 import { formatDate } from "@/lib/date"
 import { calculateVat } from "@/lib/vat"
 import { DataTable } from "@/components/ui/data-table"
-import { ColumnDef } from "@tanstack/react-table"
+import type { DataTableFeatures } from "@/components/ui/data-table-features"
+import type { ColumnDef } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
 import { ArrowUpDown } from "lucide-react"
 
@@ -30,7 +31,7 @@ const statusColors = {
 export function ExpensesTable({ initialExpenses }: { initialExpenses: Expense[] }) {
   const [optimisticExpenses] = useOptimistic(initialExpenses)
 
-  const columns = useMemo<ColumnDef<Expense>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Expense>[]>(
     () => [
       {
         accessorKey: "category",

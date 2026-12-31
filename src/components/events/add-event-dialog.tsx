@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { createEvent } from "@/app/actions/events"
 
-export function AddEventDialog({ children }: { children: React.ReactNode }) {
+export function AddEventDialog({ children }: { children: React.ReactElement }) {
   const [open, setOpen] = useState(false)
   const [state, formAction, isPending] = useActionState(createEvent, null)
 
@@ -30,7 +30,7 @@ export function AddEventDialog({ children }: { children: React.ReactNode }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Event</DialogTitle>

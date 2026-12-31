@@ -11,6 +11,7 @@ import { CalendarIcon, ArrowUpDown } from "lucide-react"
 import { format } from "date-fns"
 import { getAttendanceForClass, updateAttendance, type AttendanceStatus } from "@/app/actions/attendance"
 import { DataTable } from "@/components/ui/data-table"
+import type { DataTableFeatures } from "@/components/ui/data-table-features"
 import type { ColumnDef } from "@tanstack/react-table"
 
 const statusOptions: { value: AttendanceStatus; label: string; color: string }[] = [
@@ -62,7 +63,7 @@ export function AttendanceTracker({ classes }: { classes: any[] }) {
     })
   }, [])
 
-  const columns = useMemo<ColumnDef<any>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, any>[]>(
     () => [
       {
         accessorKey: "name",
@@ -99,8 +100,11 @@ export function AttendanceTracker({ classes }: { classes: any[] }) {
           const student = row.original;
           return (
             <Select
+              items={statusOptions.map((o) => ({ value: o.value, label: o.label }))}
               value={student.status as AttendanceStatus}
-              onValueChange={(value: AttendanceStatus) => handleStatusChange(student.id, value, student.attendanceId)}
+              onValueChange={(value) => {
+                if (value) handleStatusChange(student.id, value, student.attendanceId)
+              }}
               disabled={isPending}
             >
               <SelectTrigger className="w-32">
@@ -125,7 +129,16 @@ export function AttendanceTracker({ classes }: { classes: any[] }) {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <div className="w-64">
-          <Select value={selectedClass} onValueChange={setSelectedClass}>
+          <Select
+            items={classes.map((cls) => ({
+              value: cls.id.toString(),
+              label: `${cls.name} - ${cls.schedule}`,
+            }))}
+            value={selectedClass}
+            onValueChange={(value) => {
+              if (value) setSelectedClass(value)
+            }}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Select a class" />
             </SelectTrigger>
@@ -140,11 +153,9 @@ export function AttendanceTracker({ classes }: { classes: any[] }) {
         </div>
 
         <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="w-64 justify-start text-left font-normal bg-transparent">
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {date ? format(date, "PPP") : <span>Pick a date</span>}
-            </Button>
+          <PopoverTrigger render={<Button variant="outline" className="w-64 justify-start text-left font-normal bg-transparent" />}>
+            <CalendarIcon className="mr-2 h-4 w-4" />
+            {date ? format(date, "PPP") : <span>Pick a date</span>}
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0">
             <Calendar mode="single" selected={date} onSelect={(day) => day && setDate(day)} initialFocus />

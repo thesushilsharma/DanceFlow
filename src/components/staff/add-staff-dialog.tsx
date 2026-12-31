@@ -17,9 +17,9 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { createStaff } from "@/app/actions/staff"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
-export function AddStaffDialog({ children }: { children: React.ReactNode }) {
+export function AddStaffDialog({ children }: { children: React.ReactElement }) {
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -30,17 +30,17 @@ export function AddStaffDialog({ children }: { children: React.ReactNode }) {
     startTransition(async () => {
       const result = await createStaff(formData)
       if (result.success) {
-        toast.success("Staff member added successfully")
+        toast.add({ type: "success", description: "Staff member added successfully" })
         setOpen(false)
       } else {
-        toast.error(result.error || "Failed to add staff member")
+        toast.add({ type: "error", description: result.error || "Failed to add staff member", priority: "high" })
       }
     })
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children} />
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Staff Member</DialogTitle>

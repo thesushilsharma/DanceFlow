@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -13,8 +14,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Users, Edit, Trash, ArrowUpDown, Layers } from "lucide-react";
 import { deleteClass } from "@/app/actions/classes";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { DataTable } from "@/components/ui/data-table";
+import type { DataTableFeatures } from "@/components/ui/data-table-features";
 import type { ColumnDef } from "@tanstack/react-table";
 import { EditClassDialog } from "./edit-class-dialog";
 import { ManageEnrollmentsDialog } from "./manage-enrollments-dialog";
@@ -65,9 +67,9 @@ export function ClassTable({
     startTransition(async () => {
       const result = await deleteClass(id);
       if (result.success) {
-        toast.success("Class deleted successfully");
+        toast.add({ type: "success", description: "Class deleted successfully" });
       } else {
-        toast.error(result.error);
+        toast.add({ type: "error", description: result.error, priority: "high" });
       }
     });
   }, []);
@@ -87,7 +89,7 @@ export function ClassTable({
     setSessionsDialogOpen(true);
   }, []);
 
-  const columns = useMemo<ColumnDef<ClassWithDetails>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, ClassWithDetails>[]>(
     () => [
       {
         accessorKey: "name",
@@ -174,34 +176,34 @@ export function ClassTable({
           const classItem = row.original;
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" disabled={isPending}>
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" disabled={isPending} />}>
+                <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => handleSessions(classItem)}>
-                  <Layers className="h-4 w-4 mr-2" />
-                  Sessions / Batches
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleManageEnrollments(classItem)}>
-                  <Users className="h-4 w-4 mr-2" />
-                  Legacy Enrollments
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleEdit(classItem)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-destructive"
-                  onClick={() => handleDelete(classItem.id)}
-                >
-                  <Trash className="h-4 w-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => handleSessions(classItem)}>
+                    <Layers className="h-4 w-4 mr-2" />
+                    Sessions / Batches
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleManageEnrollments(classItem)}>
+                    <Users className="h-4 w-4 mr-2" />
+                    Legacy Enrollments
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleEdit(classItem)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => handleDelete(classItem.id)}
+                  >
+                    <Trash className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
           );

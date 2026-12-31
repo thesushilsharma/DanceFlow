@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -13,9 +14,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { MoreHorizontal, Eye, Edit, Trash, ArrowUpDown } from "lucide-react"
 import { deleteStudent } from "@/app/actions/students"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { formatDate } from "@/lib/date"
 import { DataTable } from "@/components/ui/data-table"
+import type { DataTableFeatures } from "@/components/ui/data-table-features"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ViewStudentDialog } from "@/components/students/view-student-dialog"
 import { EditStudentDialog } from "@/components/students/edit-student-dialog"
@@ -61,14 +63,14 @@ export function StudentTable({ students }: { students: Student[] }) {
     startTransition(async () => {
       const result = await deleteStudent(id)
       if (result.success) {
-        toast.success("Student deleted successfully")
+        toast.add({ type: "success", description: "Student deleted successfully" })
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }, [])
 
-  const columns = useMemo<ColumnDef<Student>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Student>[]>(
     () => [
       {
         id: "name",
@@ -127,27 +129,27 @@ export function StudentTable({ students }: { students: Student[] }) {
           const student = row.original
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" disabled={isPending}>
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" disabled={isPending} />}>
+                <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setViewStudent(student)}>
-                  <Eye className="h-4 w-4 mr-2" />
-                  View Details
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setEditStudent(student)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(student.id)}>
-                  <Trash className="h-4 w-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setViewStudent(student)}>
+                    <Eye className="h-4 w-4 mr-2" />
+                    View Details
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setEditStudent(student)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(student.id)}>
+                    <Trash className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
           )

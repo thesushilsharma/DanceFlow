@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { updateStudent } from "@/app/actions/students"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
 type Student = {
   id: string
@@ -51,10 +51,10 @@ export function EditStudentDialog({ student, open, onOpenChange }: EditStudentDi
     startTransition(async () => {
       const result = await updateStudent(student.id, formData)
       if (result.success) {
-        toast.success("Student updated successfully")
+        toast.add({ type: "success", description: "Student updated successfully" })
         onOpenChange(false)
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }

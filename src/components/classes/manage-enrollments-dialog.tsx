@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 import {
   getClassEnrollments,
@@ -52,14 +52,14 @@ import { Trash2, UserPlus, Loader2, ArrowUpDown, Check, ChevronsUpDown } from "l
 import { cn } from "@/lib/utils"
 import {
   type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
   type SortingState,
   type ColumnFiltersState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table"
+import {
+  dataTableFeatures,
+  type DataTableFeatures,
+} from "@/components/ui/data-table-features"
 
 type Enrollment = {
   id: string
@@ -137,7 +137,7 @@ export function ManageEnrollmentsDialog({
       setStudents(availableStudents as Student[])
     } catch (error) {
       console.error("Error loading data:", error)
-      toast.error("Failed to load enrollment data")
+      toast.add({ type: "error", description: "Failed to load enrollment data", priority: "high" })
     } finally {
       setIsLoading(false)
     }
@@ -151,18 +151,18 @@ export function ManageEnrollmentsDialog({
 
   const handleAddEnrollment = useCallback(() => {
     if (selectedStudents.length === 0) {
-      toast.error("Please select at least one student")
+      toast.add({ type: "error", description: "Please select at least one student", priority: "high" })
       return
     }
     startTransition(async () => {
       const result = await addEnrollment(classId, selectedStudents)
       if (result.success) {
-        toast.success("Students enrolled successfully")
+        toast.add({ type: "success", description: "Students enrolled successfully" })
         setSelectedStudents([])
         await loadData()
         router.refresh()
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }, [selectedStudents, classId, loadData, router])
@@ -172,11 +172,11 @@ export function ManageEnrollmentsDialog({
     startTransition(async () => {
       const result = await removeEnrollment(enrollmentId)
       if (result.success) {
-        toast.success("Student removed successfully")
+        toast.add({ type: "success", description: "Student removed successfully" })
         await loadData()
         router.refresh()
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }, [loadData, router])
@@ -185,11 +185,11 @@ export function ManageEnrollmentsDialog({
     startTransition(async () => {
       const result = await updateEnrollmentStatus(enrollmentId, newStatus, currentPaymentStatus)
       if (result.success) {
-        toast.success("Status updated successfully")
+        toast.add({ type: "success", description: "Status updated successfully" })
         await loadData()
         router.refresh()
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }, [loadData, router])
@@ -198,11 +198,11 @@ export function ManageEnrollmentsDialog({
     startTransition(async () => {
       const result = await updateEnrollmentStatus(enrollmentId, currentStatus, newPaymentStatus)
       if (result.success) {
-        toast.success("Payment status updated successfully")
+        toast.add({ type: "success", description: "Payment status updated successfully" })
         await loadData()
         router.refresh()
       } else {
-        toast.error(result.error)
+        toast.add({ type: "error", description: result.error, priority: "high" })
       }
     })
   }, [loadData, router])
@@ -215,7 +215,7 @@ export function ManageEnrollmentsDialog({
   )
 
   // TanStack column definitions — 5 compact columns, no horizontal scroll
-  const columns = useMemo<ColumnDef<Enrollment>[]>(
+  const columns = useMemo<ColumnDef<DataTableFeatures, Enrollment>[]>(
     () => [
       {
         // Student name + email stacked
@@ -278,7 +278,7 @@ export function ManageEnrollmentsDialog({
           <Select
             value={row.original.status}
             onValueChange={(value) =>
-              handleStatusChange(row.original.id, value, row.original.paymentStatus)
+              value && handleStatusChange(row.original.id, value, row.original.paymentStatus)
             }
             disabled={isPending}
           >
@@ -305,7 +305,7 @@ export function ManageEnrollmentsDialog({
           <Select
             value={row.original.paymentStatus}
             onValueChange={(value) =>
-              handlePaymentStatusChange(row.original.id, row.original.status, value)
+              value && handlePaymentStatusChange(row.original.id, row.original.status, value)
             }
             disabled={isPending}
           >
@@ -354,16 +354,14 @@ export function ManageEnrollmentsDialog({
     [isPending, handleStatusChange, handlePaymentStatusChange, handleRemoveEnrollment]
   )
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: enrollments,
     columns,
     state: { sorting, columnFilters, globalFilter },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
   })
 
   const enrollmentCount = enrollments.length
@@ -413,19 +411,21 @@ export function ManageEnrollmentsDialog({
                   Select Students
                 </Label>
                 <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      role="combobox"
-                      aria-expanded={comboboxOpen}
-                      disabled={isPending || atCapacity}
-                      className="h-9 w-full justify-between font-normal"
-                    >
-                      {selectedStudents.length > 0
-                        ? `${selectedStudents.length} student(s) selected`
-                        : "Select students..."}
-                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={comboboxOpen}
+                        disabled={isPending || atCapacity}
+                        className="h-9 w-full justify-between font-normal"
+                      />
+                    }
+                  >
+                    {selectedStudents.length > 0
+                      ? `${selectedStudents.length} student(s) selected`
+                      : "Select students..."}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </PopoverTrigger>
                   <PopoverContent className="w-full p-0" align="start">
                     <Command>
@@ -502,9 +502,9 @@ export function ManageEnrollmentsDialog({
                       <TableRow key={headerGroup.id} className="hover:bg-transparent">
                         {headerGroup.headers.map((header) => (
                           <TableHead key={header.id}>
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(header.column.columnDef.header, header.getContext())}
+                            {header.isPlaceholder ? null : (
+                              <table.FlexRender header={header} />
+                            )}
                           </TableHead>
                         ))}
                       </TableRow>
@@ -516,7 +516,7 @@ export function ManageEnrollmentsDialog({
                         <TableRow key={row.id} className="group">
                           {row.getVisibleCells().map((cell) => (
                             <TableCell key={cell.id}>
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                              <table.FlexRender cell={cell} />
                             </TableCell>
                           ))}
                         </TableRow>
