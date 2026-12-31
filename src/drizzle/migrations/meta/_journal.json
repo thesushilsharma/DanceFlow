@@ -36,6 +36,13 @@
       "when": 1778440029246,
       "tag": "0004_yellow_absorbing_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798758115586,
+      "tag": "0005_true_penance",
+      "breakpoints": true
     }
   ]
 }
